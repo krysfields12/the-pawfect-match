@@ -238,7 +238,7 @@ app.get('/api/matches/:userId', requireAuth, async (req, res) => {
 
 // Root Route
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', service: 'The Pawfect Match API' });
+  res.json({ status: 'ok', service: 'Breed & Me API' });
 });
 
 // Start Server

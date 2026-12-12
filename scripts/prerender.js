@@ -23,7 +23,7 @@ const dist = resolve(root, 'dist');
 const SITE_URL = (
   process.env.SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
-  'https://the-pawfect-match.vercel.app'
+  'https://breedandme.com'
 ).replace(/\/$/, '');
 
 const esc = (s = '') =>
@@ -34,25 +34,25 @@ const traitWord = (key, v) => (v <= 2 ? TRAIT_LABELS[key].low : v >= 4 ? TRAIT_L
 // ---------- page shell ----------
 
 const header = `<header class="site-header"><nav class="nav" aria-label="Main">
-<a href="/" class="nav-logo"><span class="nav-logo-tag" aria-hidden="true"></span>The Pawfect Match</a>
+<a href="/" class="nav-logo"><span class="nav-logo-tag" aria-hidden="true"></span>Breed &amp; Me</a>
 <div class="nav-links"><a href="/breeds">Breeds</a><a href="/best-dogs">Breed lists</a><a href="/quiz" class="btn btn-primary btn-sm nav-cta">Take the quiz</a></div>
 </nav></header>`;
 
 const footer = `<footer class="site-footer"><div class="site-footer-inner">
-<p>The Pawfect Match helps you find a breed that fits your life before you meet your dog. Every dog is an individual, so spend time with one before you bring it home.</p>
+<p>Breed &amp; Me helps you find a breed that fits your life before you meet your dog. Every dog is an individual, so spend time with one before you bring it home.</p>
 <nav aria-label="Footer"><a href="/breeds">Breeds</a><a href="/quiz">Quiz</a><a href="/best-dogs">Breed lists</a></nav>
 </div></footer>`;
 
 const render = (template, { path, title, description, image, body, jsonLd, noindex }) => {
   const url = `${SITE_URL}${path}`;
-  const fullTitle = title ? `${title} | The Pawfect Match` : 'The Pawfect Match: find a dog breed that fits your life';
+  const fullTitle = title ? `${title} | Breed & Me` : 'Breed & Me: find a dog breed that fits your life';
   const head = [
     `<title>${esc(fullTitle)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
     noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(url)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="The Pawfect Match" />`,
-    `<meta property="og:title" content="${esc(title || 'The Pawfect Match')}" />`,
+    `<meta property="og:site_name" content="Breed &amp; Me" />`,
+    `<meta property="og:title" content="${esc(title || 'Breed & Me')}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
     image ? `<meta property="og:image" content="${esc(image)}" />` : '',
@@ -131,7 +131,7 @@ ${related.length ? `<section><h2 class="h3">Similar breeds</h2><ul class="topic-
 
 const collectionBody = (c, ranked) => `<div class="page collection">
 <header class="page-head"><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p>
-<p class="small muted">Ranked by The Pawfect Match from each breed's ratings for energy, shedding, barking, trainability and more. <a href="/quiz">Take the quiz</a> for a list based on your own home.</p></header>
+<p class="small muted">Ranked by Breed &amp; Me from each breed's ratings for energy, shedding, barking, trainability and more. <a href="/quiz">Take the quiz</a> for a list based on your own home.</p></header>
 <ol class="match-list collection-list">
 ${ranked
   .map(
@@ -191,7 +191,7 @@ const main = async () => {
     await write(`/match/${b.slug}`, render(template, {
       path: `/match/${b.slug}`,
       title: `My dog breed match: the ${b.name}`,
-      description: `I took The Pawfect Match quiz and the ${b.name} came out on top. Take the 2-minute quiz to find the breed that fits your life.`,
+      description: `I took the Breed & Me quiz and the ${b.name} came out on top. Take the 2-minute quiz to find the breed that fits your life.`,
       image: b.image_url,
       noindex: true,
       body: `<div class="page page-narrow"><div class="empty-state"><h1 class="h2">Matched with the ${esc(b.name)}</h1>

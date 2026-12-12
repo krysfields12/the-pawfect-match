@@ -24,7 +24,7 @@ export default function Navbar() {
       <nav className="nav" aria-label="Main">
         <Link to="/" className="nav-logo">
           <span className="nav-logo-tag" aria-hidden="true" />
-          The Pawfect Match
+          Breed &amp; Me
         </Link>
 
         <button

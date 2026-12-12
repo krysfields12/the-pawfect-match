@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SITE = 'The Pawfect Match';
+const SITE = 'Breed & Me';
 const DEFAULT_DESCRIPTION =
   'Answer 10 quick questions and get matched with dog breeds that fit your home, schedule and family, with a clear reason for every match.';
 

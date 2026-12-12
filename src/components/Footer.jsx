@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <p>
-          The Pawfect Match helps you find a breed that fits your life before you meet your dog.
+          Breed &amp; Me helps you find a breed that fits your life before you meet your dog.
           Every dog is an individual, so spend time with one before you bring it home.
         </p>
         <nav aria-label="Footer">

@@ -27,7 +27,7 @@ export default function Collection() {
         <h1>{collection.title}</h1>
         <p>{collection.intro}</p>
         <p className="small muted">
-          Ranked by The Pawfect Match from each breed's ratings for energy, shedding, barking, trainability and more.{' '}
+          Ranked by Breed &amp; Me from each breed's ratings for energy, shedding, barking, trainability and more.{' '}
           <Link to="/quiz">Take the quiz</Link> for a list based on your own home.
         </p>
       </header>

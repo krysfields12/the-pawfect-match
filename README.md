@@ -1,6 +1,6 @@
-# The Pawfect Match
+# Breed & Me
 
-The Pawfect Match helps people find a dog breed that fits their life. Visitors answer 10 questions about their home, schedule, family and tolerance for shedding and barking. The app scores every breed against those answers and explains each match: what fits, what to think twice about, and how to find that breed at shelters and rescues nearby.
+Breed & Me ([breedandme.com](https://breedandme.com)) helps people find a dog breed that fits their life. Visitors answer 10 questions about their home, schedule, family and tolerance for shedding and barking. The app scores every breed against those answers and explains each match: what fits, what to think twice about, and how to find that breed at shelters and rescues nearby.
 
 ## Features
 
@@ -114,7 +114,7 @@ npm run dev    # app on http://localhost:5173
 
 `npm run build` runs `vite build`, then `scripts/prerender.js`, which writes a real HTML page for every breed (`/breeds/beagle`), every topic list (`/best-dogs/apartments`), the home page, `sitemap.xml` and `robots.txt`. Search engines and link previews read those pages without running JavaScript; the React app takes over when it loads. Topic lists are defined in `shared/collections.js` and ranked by the same matching engine as the quiz.
 
-Set `SITE_URL` in Vercel if you move to a custom domain, so canonical links and the sitemap use it.
+`SITE_URL` in Vercel is set to `https://breedandme.com`, so canonical links and the sitemap use the custom domain. The old `the-pawfect-match.vercel.app` address redirects there (see `vercel.json`).
 
 ## Deployment
 
