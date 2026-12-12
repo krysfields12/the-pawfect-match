@@ -15,7 +15,7 @@ Breed & Me ([breedandme.com](https://breedandme.com)) helps people find a dog br
 
 - **Frontend:** React 19, React Router, Vite, plain CSS (design tokens in `src/styles/global.css`)
 - **Backend:** Node.js, Express 5
-- **Database:** PostgreSQL (breeds), Firestore (saved matches, admin roles)
+- **Database:** PostgreSQL (breeds), Firestore (saved matches, profile photos, admin roles)
 - **Auth:** Firebase Auth; the API verifies Firebase ID tokens
 - **Data:** [The Dog API](https://thedogapi.com) for breeds and photos, [API Ninjas](https://api-ninjas.com/api/dogs) for trait ratings
 - **Hosting:** Vercel (frontend), Render (API and database)
@@ -120,7 +120,7 @@ npm run dev    # app on http://localhost:5173
 
 - **Render (API):** set the Postgres, Firebase and `CORS_ORIGINS` variables. `CORS_ORIGINS` should be your Vercel URL.
 - **Vercel (frontend):** set `VITE_API_BASE` to your Render URL.
-- **Firestore rules:** users should only read and write `users/{their uid}/matches`. Only the server should write to `roles`.
+- **Firestore rules:** copy `firestore.rules` into the Firebase console (Firestore → Rules). Users can only read and write their own `users/{uid}` profile and matches; only the server touches `roles`. Profile photos are stored in Firestore as small JPEGs, so Cloud Storage (which needs the paid Blaze plan) isn't used.
 
 ## Admin access
 

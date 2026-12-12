@@ -1,10 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { updateProfile, verifyBeforeUpdateEmail } from 'firebase/auth';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { auth } from '../firebase';
-import { storage } from '../firebaseDb';
+import { shrinkImage, loadProfilePhoto, saveProfilePhoto } from '../lib/profilePhoto';
 import { useAuth } from '../lib/AuthContext';
 
 const PROVIDERS = { password: 'Email and password', 'google.com': 'Google' };
@@ -15,6 +14,17 @@ export default function Account() {
   const [email, setEmail] = useState(null);
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState('');
+  const [imgFailed, setImgFailed] = useState(false);
+  const uid = user?.uid;
+
+  useEffect(() => {
+    if (!uid) return undefined;
+    let live = true;
+    loadProfilePhoto(uid)
+      .then((saved) => { if (live && saved) setPhoto(saved); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [uid]);
 
   if (!ready) return <p className="loading">Loading your account…</p>;
   if (!user) return <Navigate to="/login?next=/account" replace />;
@@ -62,22 +72,22 @@ export default function Account() {
       toast.error('Choose an image file.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Choose an image under 5 MB.');
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Choose an image under 15 MB.');
       return;
     }
     setBusy('photo');
     try {
-      const storageRef = ref(storage, `profile_photos/${user.uid}`);
-      await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(storageRef);
-      await updateProfile(auth.currentUser, { photoURL: url });
-      setPhoto(url);
+      const small = await shrinkImage(file);
+      await saveProfilePhoto(user.uid, small);
+      setPhoto(small);
+      setImgFailed(false);
       toast.success('Photo updated');
     } catch {
       toast.error("Couldn't upload your photo. Try again.");
     } finally {
       setBusy('');
+      e.target.value = '';
     }
   };
 
@@ -91,7 +101,9 @@ export default function Account() {
 
       <div className="kennel account-card">
         <div className="account-photo">
-          {photoURL ? <img src={photoURL} alt="" /> : <span aria-hidden="true">{initial}</span>}
+          {photoURL && !imgFailed
+            ? <img src={photoURL} alt="" onError={() => setImgFailed(true)} />
+            : <span aria-hidden="true">{initial}</span>}
           <label className="btn btn-secondary btn-sm">
             {busy === 'photo' ? 'Uploading…' : 'Change photo'}
             <input type="file" accept="image/*" className="sr-only" onChange={uploadPhoto} disabled={busy === 'photo'} />
