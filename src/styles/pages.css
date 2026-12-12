@@ -1379,3 +1379,27 @@
     width: 5.5rem;
   }
 }
+
+/* Rare breeds */
+.rare-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--amber-tint);
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 0.75rem;
+  vertical-align: 1px;
+}
+
+.rare-note {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--amber);
+  background: var(--amber-tint);
+  border-radius: 0 6px 6px 0;
+}
+
+.rare-toggle {
+  margin-top: 2.5rem;
+}

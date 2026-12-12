@@ -36,7 +36,7 @@ export const getSizeCategory = (weightMetric) => {
   return 'Giant';
 };
 
-export const estimateTraits = ({ temperament, breed_group, size }) => {
+export const estimateTraits = ({ name, temperament, breed_group, size }) => {
   const group = breed_group || '';
 
   let energy = { Sporting: 4, Herding: 4, Terrier: 4, Hound: 3, Working: 3, Toy: 3, 'Non-Sporting': 3 }[group] ?? 3;
@@ -66,10 +66,12 @@ export const estimateTraits = ({ temperament, breed_group, size }) => {
   let playfulness = 3;
   if (has(temperament, ['playful', 'fun-loving', 'cheerful', 'merry', 'clownish'])) playfulness += 1;
 
+  const poodleMix = isPoodleMix(name);
+
   return {
     energy: clamp(energy),
-    shedding: 3, // no reliable signal in The Dog API data
-    grooming: 2,
+    shedding: poodleMix ? 2 : 3, // otherwise no reliable signal in The Dog API data
+    grooming: poodleMix ? 4 : 2,
     barking: clamp(barking),
     good_with_children: clamp(goodWithChildren),
     good_with_other_dogs: 3,
@@ -81,3 +83,6 @@ export const estimateTraits = ({ temperament, breed_group, size }) => {
   };
 };
 
+
+// Designer mixes with a poodle parent are bred for a low-shedding coat that needs regular grooming.
+export const isPoodleMix = (name = '') => /doodle|poo\b|poo$|poo |-poo|poodle mix/i.test(name) || /^(cava|malti|yorki|shih|cocka|schnoo|peeka)poo/i.test(name.replace(/[\s-]/g, ''));

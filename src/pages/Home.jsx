@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useBreeds } from '../lib/useBreeds';
+import { commonOnly, useBreeds } from '../lib/useBreeds';
 import { useMatchScores } from '../lib/useMatchScores';
 import BreedCard from '../components/BreedCard';
 import BreedPhoto from '../components/BreedPhoto';
@@ -74,7 +74,7 @@ export default function Home() {
         <section className="page" aria-labelledby="featured-title">
           <div className="section-head">
             <h2 id="featured-title">Meet a few breeds</h2>
-            <Link to="/breeds">See all {breeds.length} breeds</Link>
+            <Link to="/breeds">See all {commonOnly(breeds).length} breeds</Link>
           </div>
           <div className="breed-grid">
             {shown.map((b) => <BreedCard key={b.id} breed={b} match={scores.get(String(b.id))} />)}

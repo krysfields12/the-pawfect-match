@@ -1,43 +1,84 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from './api';
-import { withTraits } from './matching';
+import { prepareBreeds } from '../../shared/prepareBreeds.js';
 
-// Breeds are fetched once per visit and shared by every page.
+// Breed data loads in two steps:
+// 1. /data/breeds.json, a static file deployed with the site (instant, works even if the API is down)
+// 2. a background refresh from the API, so admin edits show up without a redeploy
 let cache = null;
-let pending = null;
+let loading = null;
+let refreshed = false;
+const listeners = new Set();
+
+const publish = (breeds) => {
+  cache = breeds;
+  listeners.forEach((l) => l(breeds));
+};
+
+const fromApi = async () => prepareBreeds(await apiFetch('/api/dog-breeds'));
+
+const fromStatic = async () => {
+  const res = await fetch('/data/breeds.json');
+  if (!res.ok) throw new Error(`breeds.json: ${res.status}`);
+  const data = await res.json();
+  return data.breeds;
+};
+
+const refreshInBackground = () => {
+  if (refreshed) return;
+  refreshed = true;
+  fromApi()
+    .then((breeds) => breeds.length && publish(breeds))
+    .catch(() => {
+      /* keep the static copy */
+    });
+};
 
 const load = () => {
   if (cache) return Promise.resolve(cache);
-  if (!pending) {
-    pending = apiFetch('/api/dog-breeds')
-      .then((rows) => {
-        cache = rows.map(withTraits).sort((a, b) => a.name.localeCompare(b.name));
-        return cache;
+  if (!loading) {
+    loading = fromStatic()
+      .then((breeds) => {
+        publish(breeds);
+        refreshInBackground();
+        return breeds;
+      })
+      .catch(async () => {
+        // No static file (e.g. local dev before the first export): use the API directly.
+        refreshed = true;
+        const breeds = await fromApi();
+        publish(breeds);
+        return breeds;
       })
       .finally(() => {
-        pending = null;
+        loading = null;
       });
   }
-  return pending;
+  return loading;
 };
 
+// Admin changes: fetch fresh data from the API right away.
 export const clearBreedCache = () => {
-  cache = null;
+  refreshed = false;
+  refreshInBackground();
 };
 
 export function useBreeds() {
   const [state, setState] = useState({ breeds: cache || [], loading: !cache, error: null });
 
   useEffect(() => {
-    if (cache) return;
-    let active = true;
-    load()
-      .then((breeds) => active && setState({ breeds, loading: false, error: null }))
-      .catch((error) => active && setState({ breeds: [], loading: false, error }));
+    const listener = (breeds) => setState({ breeds, loading: false, error: null });
+    listeners.add(listener);
+    if (!cache) {
+      load().catch((error) => setState({ breeds: [], loading: false, error }));
+    }
     return () => {
-      active = false;
+      listeners.delete(listener);
     };
   }, []);
 
   return state;
 }
+
+// Breeds most people will actually meet. Rare breeds stay browsable but are opt-in.
+export const commonOnly = (breeds) => breeds.filter((b) => b.common !== false);

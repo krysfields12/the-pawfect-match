@@ -26,3 +26,4 @@ dist-ssr
 server/*.json
 *.json
 !vercel.json
+!public/data/breeds.json

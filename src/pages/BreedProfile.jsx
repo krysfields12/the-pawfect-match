@@ -52,6 +52,11 @@ export default function BreedProfile() {
         <div className="kennel profile-card">
           <h1>{breed.name}</h1>
           {breed.bred_for && <p className="profile-bred">Originally bred for {breed.bred_for.toLowerCase()}.</p>}
+          {breed.common === false && (
+            <p className="rare-note small">
+              A rare breed. It can be hard to find in the US, so expect waitlists or importing.
+            </p>
+          )}
           {temperament.length > 0 && (
             <ul className="tags" aria-label="Temperament">
               {temperament.map((t) => <li key={t}>{t}</li>)}

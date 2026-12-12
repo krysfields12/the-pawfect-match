@@ -23,7 +23,8 @@ export default function BreedCard({ breed, match }) {
         <div className="breed-card-body">
           <h3>{breed.name}</h3>
           <p className="breed-card-meta">
-            {[breed.size, breed.breed_group].filter(Boolean).join(', ') || 'Mixed group'}
+            {[breed.size, breed.breed_group].filter(Boolean).join(', ')}
+            {breed.common === false && <span className="rare-badge">Rare</span>}
           </p>
           <div className="breed-card-traits">
             <TraitMeter trait="energy" value={breed.energy} compact />

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useBreeds } from '../lib/useBreeds';
+import { commonOnly, useBreeds } from '../lib/useBreeds';
 import { useMatchScores } from '../lib/useMatchScores';
 import BreedCard from '../components/BreedCard';
 
@@ -27,6 +27,7 @@ export default function Breeds() {
   const lowShed = params.get('lowshed') === '1';
   const quiet = params.get('quiet') === '1';
   const kids = params.get('kids') === '1';
+  const rare = params.get('rare') === '1';
   const sort = answers ? params.get('sort') || 'match' : 'name';
 
   const setFilter = (key, value) => {
@@ -39,7 +40,8 @@ export default function Breeds() {
 
   const groups = useMemo(() => [...new Set(breeds.map((b) => b.breed_group).filter(Boolean))].sort(), [breeds]);
 
-  const filtered = breeds.filter((b) => {
+  const rareCount = breeds.length - commonOnly(breeds).length;
+  const filtered = (rare ? breeds : commonOnly(breeds)).filter((b) => {
     if (q && !`${b.name} ${b.temperament || ''}`.toLowerCase().includes(q.toLowerCase())) return false;
     if (size && b.size !== size) return false;
     if (group && b.breed_group !== group) return false;
@@ -54,7 +56,7 @@ export default function Breeds() {
     filtered.sort((a, b) => scores.get(String(b.id)).score - scores.get(String(a.id)).score);
   }
 
-  const hasFilters = q || size || group || life || lowShed || quiet || kids;
+  const hasFilters = q || size || group || life || lowShed || quiet || kids || rare;
 
   return (
     <div className="page">
@@ -104,6 +106,17 @@ export default function Breeds() {
           <button type="button" className={`chip${lowShed ? ' on' : ''}`} aria-pressed={lowShed} onClick={() => setFilter('lowshed', lowShed ? '' : '1')}>Low shedding</button>
           <button type="button" className={`chip${quiet ? ' on' : ''}`} aria-pressed={quiet} onClick={() => setFilter('quiet', quiet ? '' : '1')}>Quiet</button>
           <button type="button" className={`chip${kids ? ' on' : ''}`} aria-pressed={kids} onClick={() => setFilter('kids', kids ? '' : '1')}>Great with kids</button>
+          {rareCount > 0 && (
+            <button
+              type="button"
+              className={`chip${rare ? ' on' : ''}`}
+              aria-pressed={rare}
+              onClick={() => setFilter('rare', rare ? '' : '1')}
+              title="Breeds that are hard to find in the US, mostly with estimated ratings"
+            >
+              Include rare breeds ({rareCount})
+            </button>
+          )}
           {hasFilters && (
             <button type="button" className="btn btn-quiet btn-sm" onClick={() => setParams({}, { replace: true })}>Clear all</button>
           )}

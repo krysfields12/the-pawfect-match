@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { useBreeds } from '../lib/useBreeds';
+import { commonOnly, useBreeds } from '../lib/useBreeds';
 import { useAuth } from '../lib/AuthContext';
 import { rankBreeds, nextSteps } from '../lib/matching';
 import { QUESTIONS, answersFromParams, answersToQuery, isComplete } from '../lib/quiz';
@@ -24,7 +24,14 @@ export default function Results() {
   const myAnswers = useMyAnswers();
 
   const answers = useMemo(() => answersFromParams(params), [params]);
-  const matches = useMemo(() => (breeds.length ? rankBreeds(breeds, answers, 5) : []), [breeds, answers]);
+  const includeRare = params.get('rare') === '1';
+  const matches = useMemo(
+    () => (breeds.length ? rankBreeds(includeRare ? breeds : commonOnly(breeds), answers, 5) : []),
+    [breeds, answers, includeRare]
+  );
+  const rareQuery = new URLSearchParams(params);
+  if (includeRare) rareQuery.delete('rare');
+  else rareQuery.set('rare', '1');
 
   // If this browser has no saved answers yet (e.g. a bookmarked link), adopt these.
   useEffect(() => {
@@ -140,6 +147,15 @@ export default function Results() {
           <AdoptionFinder breedName={top.name} />
         </div>
       )}
+
+      <p className="small muted rare-toggle">
+        {includeRare
+          ? 'Including rare breeds that can be hard to find in the US. '
+          : 'Showing breeds you can realistically find in the US. '}
+        <Link to={`/results?${rareQuery.toString()}`} replace>
+          {includeRare ? 'Show common breeds only' : 'Include rare breeds'}
+        </Link>
+      </p>
 
       <p className="small muted disclaimer">
         Breed ratings describe what's typical. Every dog is an individual, so meet a dog and ask the shelter or
