@@ -11,6 +11,7 @@ import DogTag from '../components/DogTag';
 import BreedPhoto from '../components/BreedPhoto';
 import TraitMeter from '../components/TraitMeter';
 import AdoptionFinder from '../components/AdoptionFinder';
+import InsuranceTip from '../components/InsuranceTip';
 
 const Fact = ({ label, value, suffix = '' }) =>
   value ? (
@@ -160,6 +161,7 @@ export default function BreedProfile() {
       )}
 
       <AdoptionFinder breedName={breed.name} />
+      <InsuranceTip breed={breed} placement="profile" />
     </div>
   );
 }

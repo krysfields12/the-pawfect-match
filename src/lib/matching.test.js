@@ -25,6 +25,8 @@ const BREEDS = [
   breed('Big Guard', 'Giant', { energy: 4, protectiveness: 5, good_with_strangers: 2 }),
   breed('Yappy', 'Small', { barking: 5, good_with_children: 2 }),
   breed('Stubborn', 'Medium', { trainability: 1 }),
+  breed('Pug', 'Small', { energy: 2, barking: 2 }),
+  breed('Siberian Husky', 'Medium', { energy: 5 }),
 ];
 
 const base = {
@@ -62,7 +64,7 @@ describe('matching', () => {
   });
 
   it('matches very active owners with high-energy breeds', () => {
-    expect(top({ activity: 'very_high' })).toBe('Marathoner');
+    expect(['Marathoner', 'Siberian Husky']).toContain(top({ activity: 'very_high' }));
   });
 
   it('matches a quiet apartment with a calm, quiet, small breed', () => {
@@ -94,5 +96,25 @@ describe('matching', () => {
     expect(old.size).toBe('Small');
     expect(old.energy).toBeGreaterThanOrEqual(1);
     expect(old.traits_source).toBe('estimated');
+  });
+
+  it('steers hot-climate owners away from flat-faced and heavy-coated breeds', () => {
+    const pug = scoreBreed(BREEDS.find((b) => b.name === 'Pug'), { ...base, climate: 'hot' });
+    expect(pug.concerns.join(' ')).toMatch(/flat face/);
+    expect(rankOf('Pug', { climate: 'hot' })).toBeGreaterThan(rankOf('Pug', { climate: 'mild' }));
+    expect(rankOf('Siberian Husky', { climate: 'hot' })).toBeGreaterThan(rankOf('Siberian Husky', { climate: 'cold' }));
+  });
+
+  it('treats a missed must-have as a deal-breaker', () => {
+    const shedder = BREEDS.find((b) => b.name === 'Fluffy Shedder');
+    const normal = scoreBreed(shedder, { ...base, allergies: 'prefer_less' });
+    const must = scoreBreed(shedder, { ...base, allergies: 'prefer_less', must: ['allergies'] });
+    expect(must.score).toBeLessThan(normal.score);
+    expect(must.mustMissed).toContain('shedding');
+  });
+
+  it('keeps old shared links without a climate answer working', () => {
+    const { score } = scoreBreed(BREEDS[0], base);
+    expect(score).toBeGreaterThan(0);
   });
 });

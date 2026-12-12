@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { track } from '../lib/analytics';
 
 const ZIP_KEY = 'pawfect-zip';
 
@@ -48,12 +49,12 @@ export default function AdoptionFinder({ breedName }) {
       </div>
       {valid ? (
         <ul className="adopt-links">
-          <li><a href={maps(`animal shelters near ${zip}`)} target="_blank" rel="noreferrer">Animal shelters near {zip}</a></li>
+          <li><a href={maps(`animal shelters near ${zip}`)} target="_blank" rel="noreferrer" onClick={() => track('adoption_link_clicked', { breed: breedName })}>Animal shelters near {zip}</a></li>
           {breedName && (
-            <li><a href={search(`${breedName} rescue near ${zip}`)} target="_blank" rel="noreferrer">{breedName} rescues near {zip}</a></li>
+            <li><a href={search(`${breedName} rescue near ${zip}`)} target="_blank" rel="noreferrer" onClick={() => track('adoption_link_clicked', { breed: breedName })}>{breedName} rescues near {zip}</a></li>
           )}
           {breedName && (
-            <li><a href={search(`${breedName} for adoption near ${zip}`)} target="_blank" rel="noreferrer">{breedName} dogs up for adoption</a></li>
+            <li><a href={search(`${breedName} for adoption near ${zip}`)} target="_blank" rel="noreferrer" onClick={() => track('adoption_link_clicked', { breed: breedName })}>{breedName} dogs up for adoption</a></li>
           )}
         </ul>
       ) : (

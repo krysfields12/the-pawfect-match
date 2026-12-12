@@ -6,6 +6,7 @@ import { AuthProvider } from './lib/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CompareBar from './components/CompareBar';
+import { trackPageview } from './lib/analytics';
 
 // Pages most visitors never open are loaded on demand.
 const MyMatches = lazy(() => import('./pages/MyMatches'));
@@ -26,8 +27,15 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    trackPageview(pathname);
   }, [pathname]);
   return null;
+}
+
+// Shared result links (/match/beagle?answers) open the full results.
+function SharedMatchRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/results${search}`} replace />;
 }
 
 // Old /breed/:id links keep working.
@@ -52,6 +60,7 @@ export default function App() {
               <Route path="/breed/:id" element={<LegacyBreedRedirect />} />
               <Route path="/quiz" element={<Quiz />} />
               <Route path="/results" element={<Results />} />
+            <Route path="/match/:slug" element={<SharedMatchRedirect />} />
               <Route path="/matches" element={<MyMatches />} />
               <Route path="/login" element={<AuthPage mode="signin" />} />
               <Route path="/register" element={<AuthPage mode="signup" />} />

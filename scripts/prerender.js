@@ -43,13 +43,13 @@ const footer = `<footer class="site-footer"><div class="site-footer-inner">
 <nav aria-label="Footer"><a href="/breeds">Breeds</a><a href="/quiz">Quiz</a><a href="/best-dogs">Breed lists</a></nav>
 </div></footer>`;
 
-const render = (template, { path, title, description, image, body, jsonLd }) => {
+const render = (template, { path, title, description, image, body, jsonLd, noindex }) => {
   const url = `${SITE_URL}${path}`;
   const fullTitle = title ? `${title} | The Pawfect Match` : 'The Pawfect Match: find a dog breed that fits your life';
   const head = [
     `<title>${esc(fullTitle)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
-    `<link rel="canonical" href="${esc(url)}" />`,
+    noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(url)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="The Pawfect Match" />`,
     `<meta property="og:title" content="${esc(title || 'The Pawfect Match')}" />`,
@@ -183,6 +183,20 @@ const main = async () => {
       image: b.image_url,
       body: breedBody(b, related, featured.get(String(b.id)) || []),
       jsonLd: breadcrumbs([['Breeds', '/breeds'], [b.name, `/breeds/${b.slug}`]]),
+    }));
+  }
+
+  // Share pages: /match/<slug>?answers shows a preview of the top match, then the app opens the results.
+  for (const b of breeds) {
+    await write(`/match/${b.slug}`, render(template, {
+      path: `/match/${b.slug}`,
+      title: `My dog breed match: the ${b.name}`,
+      description: `I took The Pawfect Match quiz and the ${b.name} came out on top. Take the 2-minute quiz to find the breed that fits your life.`,
+      image: b.image_url,
+      noindex: true,
+      body: `<div class="page page-narrow"><div class="empty-state"><h1 class="h2">Matched with the ${esc(b.name)}</h1>
+<p class="muted">Opening the full results…</p>
+<p><a href="/quiz" class="btn btn-primary">Take the quiz yourself</a> <a href="/breeds/${b.slug}" class="btn btn-secondary">About the ${esc(b.name)}</a></p></div></div>`,
     }));
   }
 

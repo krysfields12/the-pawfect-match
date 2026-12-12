@@ -9,6 +9,7 @@ import { setCompare, toggleCompare, useCompare } from '../lib/compare';
 import BreedPhoto from '../components/BreedPhoto';
 import DogTag from '../components/DogTag';
 import TraitMeter from '../components/TraitMeter';
+import { track } from '../lib/analytics';
 
 export default function Compare() {
   usePageMeta({ title: 'Compare dog breeds' });
@@ -28,6 +29,9 @@ export default function Compare() {
   const ids = urlIds.length ? urlIds : storedIds;
   const picked = ids.map((id) => breeds.find((b) => String(b.id) === String(id))).filter(Boolean);
   const { answers, scores } = useMatchScores(picked);
+  useEffect(() => {
+    if (picked.length >= 2) track('compare_viewed', { breeds: picked.length });
+  }, [picked.length]);
 
   const remove = (id) => {
     toggleCompare(id);

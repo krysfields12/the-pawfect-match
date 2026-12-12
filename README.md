@@ -69,7 +69,19 @@ VITE_API_BASE=http://localhost:8080
 
 # Optional: comma-separated list of origins allowed to call the API
 CORS_ORIGINS=
+
+# Optional: PostHog analytics (off unless set)
+VITE_POSTHOG_KEY=
+VITE_POSTHOG_HOST=https://us.i.posthog.com
+
+# Optional: pet insurance referral link (the insurance block is hidden unless set)
+VITE_INSURANCE_URL=
+
+# Optional: your public URL, for canonical links and the sitemap
+SITE_URL=
 ```
+
+Analytics events: `quiz_started`, `quiz_answered`, `quiz_completed`, `results_saved`, `results_link_copied`, `compare_viewed`, `adoption_link_clicked`, `insurance_clicked`, plus page views.
 
 `.env` is in `.gitignore`. Never commit keys.
 

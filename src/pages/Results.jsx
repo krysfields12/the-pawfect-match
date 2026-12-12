@@ -12,6 +12,14 @@ import { topicsForAnswers } from '../lib/topics';
 import BreedPhoto from '../components/BreedPhoto';
 import DogTag from '../components/DogTag';
 import AdoptionFinder from '../components/AdoptionFinder';
+import InsuranceTip from '../components/InsuranceTip';
+import { track } from '../lib/analytics';
+
+const mustLabel = (id, answers) => {
+  const q = QUESTIONS.find((x) => x.id === id);
+  const o = q?.options.find((x) => x.value === answers[id]);
+  return o?.summary || o?.label || id;
+};
 
 const answerSummary = (answers) =>
   QUESTIONS.map((q) => q.options.find((o) => o.value === answers[q.id]))
@@ -48,10 +56,13 @@ export default function Results() {
 
   const [top, ...rest] = matches;
   const here = `${location.pathname}${location.search}`;
+  // Shared links point at /match/<breed> so link previews show the top breed.
+  const shareUrl = top ? `${window.location.origin}/match/${top.slug}?${answersToQuery(answers)}` : window.location.href;
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(shareUrl);
+      track('results_link_copied');
       toast.success('Link copied');
     } catch {
       toast.error("Couldn't copy. Copy the address from your browser bar instead.");
@@ -63,6 +74,7 @@ export default function Results() {
     try {
       const { saveMatches } = await import('../lib/savedMatches');
       await saveMatches(user.uid, matches, answers);
+      track('results_saved');
       setSaveState('saved');
       toast.success('Saved to My matches');
     } catch (err) {
@@ -78,6 +90,11 @@ export default function Results() {
         <div>
           <h1>Your best matches</h1>
           <p>For {answerSummary(answers).join(', ')}.</p>
+          {answers.must?.length > 0 && (
+            <p className="small must-line">
+              Must-haves: {answers.must.map((id) => mustLabel(id, answers)).join(', ')}
+            </p>
+          )}
         </div>
         <div className="results-actions">
           {user ? (
@@ -91,6 +108,13 @@ export default function Results() {
           <Link className="btn btn-quiet" to={`/quiz?${answersToQuery(answers)}`}>Change answers</Link>
         </div>
       </header>
+
+      {top && top.mustMissed?.length > 0 && (
+        <p className="no-perfect-match">
+          No breed meets every must-have, so these come closest. Try unmarking one in{' '}
+          <Link to={`/quiz?${answersToQuery(answers)}`}>your answers</Link> for more options.
+        </p>
+      )}
 
       {top && (
         <article className="kennel top-match">
@@ -151,6 +175,8 @@ export default function Results() {
           <AdoptionFinder breedName={top.name} />
         </div>
       )}
+
+      {top && <InsuranceTip breed={top} placement="results" />}
 
       {topicsForAnswers(answers).length > 0 && (
         <section className="related-topics" aria-labelledby="related-title">

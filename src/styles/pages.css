@@ -1517,3 +1517,49 @@ ul.meters {
   padding: 0.3rem 0.85rem;
   font-size: var(--t-sm);
 }
+
+/* Must-have checkboxes */
+.quiz-check::before {
+  border-radius: 5px;
+}
+
+.quiz-check.selected::before {
+  content: '✓' / '';
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.must-line {
+  margin-top: 0.4rem;
+  font-weight: 700;
+  color: var(--collar);
+}
+
+.no-perfect-match {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--amber);
+  background: var(--amber-tint);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1.5rem;
+}
+
+/* Insurance */
+.insurance-tip {
+  margin: 2.5rem 0 0;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.insurance-tip p {
+  margin-bottom: 0.75rem;
+}
+
+.insurance-disclosure {
+  margin: 0.75rem 0 0 !important;
+}

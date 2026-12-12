@@ -11,6 +11,16 @@ export const QUESTIONS = [
     ],
   },
   {
+    id: 'climate',
+    optional: true, // added later; older shared links don't have it
+    question: 'What are summers and winters like where you live?',
+    options: [
+      { value: 'hot', label: 'Hot summers', hint: 'Often above 85°F (30°C)', summary: 'a hot climate' },
+      { value: 'mild', label: 'Mild most of the year' },
+      { value: 'cold', label: 'Cold, snowy winters', summary: 'a cold climate' },
+    ],
+  },
+  {
     id: 'activity',
     question: 'How much exercise can you give a dog each day?',
     options: [
@@ -96,6 +106,15 @@ export const QUESTIONS = [
 ];
 
 export const QUESTION_IDS = QUESTIONS.map((q) => q.id);
+const REQUIRED_IDS = QUESTIONS.filter((q) => !q.optional).map((q) => q.id);
+
+// Answers that can be marked as must-haves (a "no preference" answer can't be).
+const NEUTRAL = new Set(['any', 'none', 'no', 'fine', 'lots', 'mild', 'experienced', 'house_large', 'rural']);
+export const mustHaveCandidates = (answers) =>
+  QUESTIONS.filter((q) => answers[q.id] && !NEUTRAL.has(answers[q.id])).map((q) => ({
+    id: q.id,
+    label: q.options.find((o) => o.value === answers[q.id])?.summary || q.options.find((o) => o.value === answers[q.id])?.label,
+  }));
 
 export const answersFromParams = (params) => {
   const answers = {};
@@ -103,10 +122,15 @@ export const answersFromParams = (params) => {
     const v = params.get(q.id);
     if (v && q.options.some((o) => o.value === v)) answers[q.id] = v;
   }
+  const must = (params.get('must') || '').split(',').filter((id) => answers[id]);
+  if (must.length) answers.must = must;
   return answers;
 };
 
-export const isComplete = (answers) => QUESTION_IDS.every((id) => answers[id]);
+export const isComplete = (answers) => REQUIRED_IDS.every((id) => answers[id]);
 
-export const answersToQuery = (answers) =>
-  new URLSearchParams(QUESTION_IDS.filter((id) => answers[id]).map((id) => [id, answers[id]])).toString();
+export const answersToQuery = (answers) => {
+  const params = new URLSearchParams(QUESTION_IDS.filter((id) => answers[id]).map((id) => [id, answers[id]]));
+  if (answers.must?.length) params.set('must', answers.must.join(','));
+  return params.toString();
+};

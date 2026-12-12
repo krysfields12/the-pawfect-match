@@ -2,6 +2,7 @@
 // from 0 to 1, a weight, and the sentence we show the user when it helps or hurts.
 import { estimateTraits, getSizeCategory } from '../../shared/breedTraits.js';
 import { familiarityBonus } from '../../shared/familiar.js';
+import { climateTraits } from '../../shared/climate.js';
 
 const SIZE_ORDER = ['Small', 'Medium', 'Large', 'Giant'];
 
@@ -13,6 +14,14 @@ export const withTraits = (breed) => {
 };
 
 const pick = (value, table, fallback = 0) => table[value] ?? fallback;
+
+// Quiz question id -> matching rule id, for must-have answers.
+const MUST_TO_RULE = {
+  home: 'space',
+  activity: 'energy',
+  allergies: 'shedding',
+  noise: 'barking',
+};
 
 const RULES = [
   {
@@ -134,6 +143,23 @@ const RULES = [
     concern: () => 'Tends to be vocal, which neighbors may notice',
   },
   {
+    id: 'climate',
+    applies: (a) => a.climate === 'hot' || a.climate === 'cold',
+    weight: (a) => (a.climate === 'hot' ? 2.5 : 1.5),
+    fit: (b, a) => {
+      const c = climateTraits(b.name);
+      if (a.climate === 'hot') return c.flatFaced ? 0.1 : c.heavyCoat ? 0.25 : 1;
+      return c.feelsCold ? 0.4 : c.heavyCoat ? 1 : 0.9;
+    },
+    reason: (b, a) => (a.climate === 'cold' && climateTraits(b.name).heavyCoat ? 'Built for cold, snowy winters' : a.climate === 'hot' ? 'Copes with heat better than flat-faced or thick-coated breeds' : 'Handles cold weather well'),
+    concern: (b, a) =>
+      a.climate === 'hot'
+        ? climateTraits(b.name).flatFaced
+          ? 'A flat face makes hot weather risky: it overheats easily'
+          : 'A thick coat makes hot summers hard on it'
+        : 'Feels the cold, so plan on a coat for winter walks',
+  },
+  {
     id: 'role',
     applies: (a) => a.role && a.role !== 'any',
     weight: () => 1.5,
@@ -154,13 +180,22 @@ export const scoreBreed = (rawBreed, answers) => {
   const strengths = [];
   const concerns = [];
 
+  // Must-haves are question ids; map them to the rules they control.
+  const mustRules = new Set((answers.must || []).map((id) => MUST_TO_RULE[id] || id));
+  const mustMissed = [];
+
   for (const rule of RULES) {
     if (!rule.applies(answers)) continue;
-    const weight = rule.weight(answers);
+    const must = mustRules.has(rule.id);
+    const weight = rule.weight(answers) * (must ? 2 : 1);
     const fit = rule.fit(breed, answers);
     total += fit * weight;
     weights += weight;
     if (rule.dealbreaker?.(breed, answers)) dealbreaker = true;
+    if (must && fit < 0.5) {
+      dealbreaker = true;
+      mustMissed.push(rule.id);
+    }
     if (fit >= 0.85) strengths.push({ id: rule.id, weight, text: rule.reason(breed, answers) });
     if (fit < 0.4) concerns.push({ id: rule.id, weight, text: rule.concern(breed, answers) });
   }
@@ -171,6 +206,7 @@ export const scoreBreed = (rawBreed, answers) => {
   const byWeight = (x, y) => y.weight - x.weight;
   return {
     ...breed,
+    mustMissed,
     score: Math.round(score),
     reasons: strengths.sort(byWeight).slice(0, 3).map((s) => s.text),
     concerns: concerns.sort(byWeight).slice(0, 2).map((c) => c.text),
