@@ -1403,3 +1403,87 @@
 .rare-toggle {
   margin-top: 2.5rem;
 }
+
+/* Topic pages */
+.topic-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topic-links a {
+  display: inline-block;
+  padding: 0.45rem 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.topic-links a:hover {
+  border-color: var(--ink);
+}
+
+.topics {
+  padding-bottom: 0;
+}
+
+.topics h2 {
+  margin-bottom: 0.25rem;
+}
+
+.collection-rank {
+  color: var(--collar);
+}
+
+.collection-list .match-row {
+  grid-template-columns: 96px 1fr;
+}
+
+.collection-more {
+  margin-top: 3rem;
+}
+
+.collection-more h2 {
+  margin-bottom: 1rem;
+}
+
+.collection-index {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.collection-index li {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.collection-index a {
+  font-family: var(--font-display);
+}
+
+.collection-index p {
+  margin: 0.35rem 0 0;
+}
+
+@media (max-width: 520px) {
+  .collection-list .match-row {
+    grid-template-columns: 56px 1fr;
+  }
+}
+
+ul.meters {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.page-head p.small {
+  font-size: var(--t-sm);
+}

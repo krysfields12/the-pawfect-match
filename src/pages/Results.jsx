@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { usePageMeta } from '../lib/usePageMeta';
+import { breedPath } from '../../shared/slug.js';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { commonOnly, useBreeds } from '../lib/useBreeds';
@@ -16,6 +18,7 @@ const answerSummary = (answers) =>
     .map((o) => o.summary);
 
 export default function Results() {
+  usePageMeta({ title: 'Your dog breed matches' });
   const [params] = useSearchParams();
   const location = useLocation();
   const { breeds, loading, error } = useBreeds();
@@ -112,7 +115,7 @@ export default function Results() {
                 <ul className="caution-list">{top.concerns.map((c) => <li key={c}>{c}</li>)}</ul>
               </>
             )}
-            <Link to={`/breeds/${top.id}`} className="btn btn-secondary spaced">Read the full {top.name} profile</Link>
+            <Link to={breedPath(top)} className="btn btn-secondary spaced">Read the full {top.name} profile</Link>
           </div>
         </article>
       )}
@@ -125,7 +128,7 @@ export default function Results() {
               <li key={m.id} className="match-row">
                 <BreedPhoto breed={m} className="match-row-photo" />
                 <div className="match-row-body">
-                  <h3 className="h4"><Link to={`/breeds/${m.id}`}>{m.name}</Link></h3>
+                  <h3 className="h4"><Link to={breedPath(m)}>{m.name}</Link></h3>
                   {m.reasons[0] && <p className="small"><span className="fit-good">Fits:</span> {m.reasons.slice(0, 2).join('. ')}.</p>}
                   {m.concerns[0] && <p className="small"><span className="fit-warn">Watch for:</span> {m.concerns[0]}.</p>}
                 </div>

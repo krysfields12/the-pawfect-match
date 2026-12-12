@@ -67,11 +67,12 @@ export const estimateTraits = ({ name, temperament, breed_group, size }) => {
   if (has(temperament, ['playful', 'fun-loving', 'cheerful', 'merry', 'clownish'])) playfulness += 1;
 
   const poodleMix = isPoodleMix(name);
+  const lowShedCoat = poodleMix || LOW_SHED_COATS.test(name || '');
 
   return {
     energy: clamp(energy),
-    shedding: poodleMix ? 2 : 3, // otherwise no reliable signal in The Dog API data
-    grooming: poodleMix ? 4 : 2,
+    shedding: lowShedCoat ? (poodleMix ? 2 : 1) : 3, // otherwise no reliable signal in The Dog API data
+    grooming: lowShedCoat ? 4 : 2,
     barking: clamp(barking),
     good_with_children: clamp(goodWithChildren),
     good_with_other_dogs: 3,
@@ -86,3 +87,6 @@ export const estimateTraits = ({ name, temperament, breed_group, size }) => {
 
 // Designer mixes with a poodle parent are bred for a low-shedding coat that needs regular grooming.
 export const isPoodleMix = (name = '') => /doodle|poo\b|poo$|poo |-poo|poodle mix/i.test(name) || /^(cava|malti|yorki|shih|cocka|schnoo|peeka)poo/i.test(name.replace(/[\s-]/g, ''));
+
+// Breeds known for continuously growing, low-shedding coats.
+const LOW_SHED_COATS = /bichon|bolognese|havanese|coton|maltese|lagotto|bedlington|kerry blue|wheaten|puli|komondor|water dog|hairless|crested|schnauzer|tsvetnaya|lowchen|löwchen/i;

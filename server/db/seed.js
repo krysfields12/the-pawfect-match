@@ -42,7 +42,7 @@ const seedDogBreeds = async () => {
       const { id: api_id, name, image, temperament, life_span, weight, height, breed_group, bred_for, origin } = breed;
 
       const size = getSizeCategory(weight?.metric);
-      const estimated = estimateTraits({ temperament, breed_group, size });
+      const estimated = estimateTraits({ name, temperament, breed_group, size });
 
       let traits = estimated;
       let traits_source = 'estimated';

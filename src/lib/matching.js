@@ -1,12 +1,13 @@
 // Breed matching. Every rule is plain and explainable: each one returns a fit
 // from 0 to 1, a weight, and the sentence we show the user when it helps or hurts.
 import { estimateTraits, getSizeCategory } from '../../shared/breedTraits.js';
+import { familiarityBonus } from '../../shared/familiar.js';
 
 const SIZE_ORDER = ['Small', 'Medium', 'Large', 'Giant'];
 
 // Fill in traits for rows seeded before trait columns existed.
 export const withTraits = (breed) => {
-  if (breed.energy) return breed;
+  if (breed.energy && breed.traits_source !== 'estimated') return breed;
   const size = breed.size || getSizeCategory(breed.weight);
   return { ...breed, size, ...estimateTraits({ ...breed, size }), traits_source: 'estimated' };
 };
@@ -176,11 +177,15 @@ export const scoreBreed = (rawBreed, answers) => {
   };
 };
 
+// Ranks by score, with a small nudge toward familiar breeds so near-ties don't
+// fall back to alphabetical order. The score shown to people is unchanged.
 export const rankBreeds = (breeds, answers, limit = 5) =>
   breeds
     .map((b) => scoreBreed(b, answers))
-    .sort((x, y) => y.score - x.score || x.name.localeCompare(y.name))
-    .slice(0, limit);
+    .map((b) => ({ b, key: b.score + familiarityBonus(b.name) }))
+    .sort((x, y) => y.key - x.key || y.b.score - x.b.score || x.b.name.localeCompare(y.b.name))
+    .slice(0, limit)
+    .map(({ b }) => b);
 
 // Plain-language trait descriptions used on profiles and cards.
 export const TRAIT_LABELS = {
@@ -230,4 +235,17 @@ export const nextSteps = (rawBreed) => {
   if (b.barking >= 4) steps.push('Teach a "quiet" cue early, and give your neighbors a heads-up.');
   steps.push('Schedule a vet visit in the first week, and ask about breed-specific health screening.');
   return steps.slice(0, 4);
+};
+
+// One-sentence summary for search results and link previews.
+export const breedDescription = (rawBreed) => {
+  const b = withTraits(rawBreed);
+  const level = (v, low, mid, high) => (v <= 2 ? low : v >= 4 ? high : mid);
+  const parts = [
+    `${level(b.energy, 'calm', 'moderately active', 'high-energy')}`,
+    `${level(b.shedding, 'sheds little', 'sheds moderately', 'sheds a lot')}`,
+    `${level(b.good_with_children, 'best with older kids', 'fine with kids', 'great with kids')}`,
+  ];
+  const kind = [b.size?.toLowerCase(), b.breed_group ? `${b.breed_group.toLowerCase()} breed` : 'breed'].filter(Boolean).join(' ');
+  return `The ${b.name} is a ${kind}: ${parts.join(', ')}. See its traits, who it suits, and how well it matches your home.`;
 };

@@ -11,6 +11,7 @@ export default function Footer() {
         <nav aria-label="Footer">
           <Link to="/breeds">Breeds</Link>
           <Link to="/quiz">Quiz</Link>
+          <Link to="/best-dogs">Breed lists</Link>
           <a href="https://www.thedogapi.com/" target="_blank" rel="noreferrer">Breed photos: The Dog API</a>
         </nav>
       </div>

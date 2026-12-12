@@ -14,6 +14,8 @@ const Account = lazy(() => import('./pages/Account'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Compare = lazy(() => import('./pages/Compare'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const Collection = lazy(() => import('./pages/Collection'));
+const CollectionIndex = lazy(() => import('./pages/CollectionIndex'));
 import Home from './pages/Home';
 import Breeds from './pages/Breeds';
 import BreedProfile from './pages/BreedProfile';
@@ -56,6 +58,8 @@ export default function App() {
               <Route path="/account" element={<Account />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/compare" element={<Compare />} />
+              <Route path="/best-dogs" element={<CollectionIndex />} />
+              <Route path="/best-dogs/:topic" element={<Collection />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

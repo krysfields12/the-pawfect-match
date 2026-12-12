@@ -12,7 +12,8 @@ export const fetchNinjaTraits = async (axios, apiKey, name) => {
   try {
     const res = await axios.get('https://api.api-ninjas.com/v1/dogs', {
       headers: { 'X-Api-Key': apiKey },
-      params: { name },
+      // API Ninjas doesn't match accented names ("Bichon Frisé"), so send plain letters.
+      params: { name: name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') },
     });
     const results = res.data || [];
     if (results.length === 0) return null;

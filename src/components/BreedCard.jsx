@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { breedPath } from '../../shared/slug.js';
 import BreedPhoto from './BreedPhoto';
 import TraitMeter from './TraitMeter';
 import DogTag from './DogTag';
@@ -11,7 +12,7 @@ export default function BreedCard({ breed, match }) {
 
   return (
     <article className="breed-card">
-      <Link to={`/breeds/${breed.id}`} className="breed-card-link">
+      <Link to={breedPath(breed)} className="breed-card-link">
         <div className="breed-card-media">
           <BreedPhoto breed={breed} />
           {match && (

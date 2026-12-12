@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { usePageMeta } from '../lib/usePageMeta';
+import { breedPath } from '../../shared/slug.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useBreeds } from '../lib/useBreeds';
 import { useMatchScores } from '../lib/useMatchScores';
@@ -9,6 +11,7 @@ import DogTag from '../components/DogTag';
 import TraitMeter from '../components/TraitMeter';
 
 export default function Compare() {
+  usePageMeta({ title: 'Compare dog breeds' });
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const storedIds = useCompare();
@@ -78,7 +81,7 @@ export default function Compare() {
               {picked.map((b) => (
                 <th key={b.id} scope="col">
                   <BreedPhoto breed={b} className="compare-photo" eager />
-                  <Link to={`/breeds/${b.id}`} className="compare-name">{b.name}</Link>
+                  <Link to={breedPath(b)} className="compare-name">{b.name}</Link>
                   <button type="button" className="btn btn-quiet btn-sm" onClick={() => remove(b.id)}>Remove</button>
                 </th>
               ))}

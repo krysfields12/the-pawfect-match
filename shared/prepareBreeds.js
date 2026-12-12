@@ -1,6 +1,8 @@
 // Turns raw dog_breeds rows into the list the app uses. Shared by the
 // export script (build time) and the app (when it refreshes from the API).
 import { estimateTraits, getSizeCategory } from './breedTraits.js';
+import { ensureSlugs } from './slug.js';
+import { familiarityBonus } from './familiar.js';
 
 // The Dog API uses ~27 group labels from different kennel clubs. Fold them into 8.
 const GROUPS = {
@@ -58,14 +60,24 @@ const ALSO_COMMON = [
 const norm = (s = '') => s.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 const ALSO_COMMON_SET = new Set(ALSO_COMMON.map(norm));
 
-export const normalizeGroup = (group) => (group ? GROUPS[group.trim()] ?? null : null);
+const CLEAN_GROUPS = new Set(Object.values(GROUPS));
+
+// Safe to run twice: already-clean names pass through.
+export const normalizeGroup = (group) => {
+  if (!group) return null;
+  const g = group.trim();
+  return CLEAN_GROUPS.has(g) ? g : GROUPS[g] ?? null;
+};
 
 export const prepareBreed = (row) => {
   const size = row.size || getSizeCategory(row.weight);
   const base = { ...row, size, breed_group: normalizeGroup(row.breed_group) };
-  const traits = row.energy ? {} : { ...estimateTraits({ ...row, size }), traits_source: 'estimated' };
-  const rated = (row.energy ? row.traits_source : 'estimated') === 'api-ninjas';
-  return { ...base, ...traits, common: rated || ALSO_COMMON_SET.has(norm(row.name)) };
+  const rated = Boolean(row.energy) && row.traits_source === 'api-ninjas';
+  // Estimated ratings are recomputed every time, so improvements to the estimator
+  // apply without reseeding the database.
+  const traits = rated ? {} : { ...estimateTraits({ ...row, size }), traits_source: 'estimated' };
+  const common = rated || ALSO_COMMON_SET.has(norm(row.name)) || familiarityBonus(row.name) > 0;
+  return { ...base, ...traits, common };
 };
 
 // Normalize, drop duplicate names (keeping the best-rated copy), and sort A–Z.
@@ -81,12 +93,13 @@ export const prepareBreeds = (rows) => {
       (!existing.image_url && breed.image_url);
     if (better) byName.set(key, breed);
   }
-  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const sorted = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return ensureSlugs(sorted.map((b) => ({ ...b, slug: undefined })));
 };
 
 // Fields the app actually uses; keeps the static file small.
 export const PUBLIC_FIELDS = [
-  'id', 'name', 'image_url', 'temperament', 'life_span', 'weight', 'height', 'breed_group',
+  'id', 'slug', 'name', 'image_url', 'temperament', 'life_span', 'weight', 'height', 'breed_group',
   'bred_for', 'origin', 'size', 'energy', 'shedding', 'grooming', 'barking', 'good_with_children',
   'good_with_other_dogs', 'good_with_strangers', 'trainability', 'protectiveness', 'traits_source', 'common',
 ];

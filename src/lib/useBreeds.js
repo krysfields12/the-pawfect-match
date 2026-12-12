@@ -21,7 +21,8 @@ const fromStatic = async () => {
   const res = await fetch('/data/breeds.json');
   if (!res.ok) throw new Error(`breeds.json: ${res.status}`);
   const data = await res.json();
-  return data.breeds;
+  // Re-run preparation so fixes to estimates and the common list apply to older exports too.
+  return prepareBreeds(data.breeds);
 };
 
 const refreshInBackground = () => {

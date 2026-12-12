@@ -9,6 +9,15 @@ describe('prepareBreeds', () => {
     expect(normalizeGroup('Unknown')).toBe(null);
   });
 
+  it('gives the same result when run twice', () => {
+    const rows = [
+      { id: 1, name: 'Goldendoodle', breed_group: 'Mixed', weight: '20 - 35' },
+      { id: 2, name: 'Akita', breed_group: 'Spitz', weight: '32 - 59', energy: 3, traits_source: 'api-ninjas' },
+    ];
+    const once = prepareBreeds(rows);
+    expect(prepareBreeds(once)).toEqual(once);
+  });
+
   it('keeps one copy of a duplicate breed, preferring real ratings', () => {
     const out = prepareBreeds([
       { id: 1, name: 'Caucasian Shepherd Dog', weight: '45 - 70' },

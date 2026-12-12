@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom';
+import { usePageMeta } from '../lib/usePageMeta';
 import { commonOnly, useBreeds } from '../lib/useBreeds';
 import { useMatchScores } from '../lib/useMatchScores';
 import BreedCard from '../components/BreedCard';
+import CollectionLinks from '../components/CollectionLinks';
 import BreedPhoto from '../components/BreedPhoto';
 import DogTag from '../components/DogTag';
 
-const FEATURED = ['Labrador Retriever', 'Border Collie', 'Bichon Frise', 'Greyhound'];
+const FEATURED = ['Labrador Retriever', 'Border Collie', 'Bichon Frisé', 'Greyhound'];
 
 export default function Home() {
+  usePageMeta({});
   const { breeds } = useBreeds();
   const { scores } = useMatchScores(breeds);
   const example = breeds.find((b) => b.name === 'Cavalier King Charles Spaniel' && b.image_url) || breeds.find((b) => b.image_url);
@@ -68,6 +71,12 @@ export default function Home() {
             </li>
           </ol>
         </div>
+      </section>
+
+      <section className="page topics" aria-labelledby="topics-title">
+        <h2 id="topics-title">Not ready for the quiz?</h2>
+        <p className="muted">Start with a list of breeds that suit a home like yours.</p>
+        <CollectionLinks />
       </section>
 
       {shown.length > 0 && (

@@ -1,6 +1,8 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { usePageMeta } from '../lib/usePageMeta';
+import { breedPath } from '../../shared/slug.js';
 import { useBreeds } from '../lib/useBreeds';
-import { fitNotes, scoreBreed, TRAIT_LABELS } from '../lib/matching';
+import { breedDescription, fitNotes, scoreBreed, TRAIT_LABELS } from '../lib/matching';
 import { useMyAnswers } from '../lib/myAnswers';
 import { MAX_COMPARE, toggleCompare, useCompare } from '../lib/compare';
 import DogTag from '../components/DogTag';
@@ -19,7 +21,11 @@ const Fact = ({ label, value, suffix = '' }) =>
 export default function BreedProfile() {
   const { id } = useParams();
   const { breeds, loading, error } = useBreeds();
-  const breed = breeds.find((b) => String(b.id) === id);
+  const breed = breeds.find((b) => b.slug === id) || breeds.find((b) => String(b.id) === id);
+  usePageMeta({
+    title: breed ? `${breed.name}: personality, care and fit` : undefined,
+    description: breed ? breedDescription(breed) : undefined,
+  });
   const answers = useMyAnswers();
   const compareIds = useCompare();
 
@@ -36,6 +42,9 @@ export default function BreedProfile() {
       </div>
     );
   }
+
+  // Old /breeds/123 links move to the readable /breeds/beagle address.
+  if (breed.slug && id !== breed.slug) return <Navigate to={breedPath(breed)} replace />;
 
   const { good, caution } = fitNotes(breed);
   const match = answers ? scoreBreed(breed, answers) : null;

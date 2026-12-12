@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePageMeta } from '../lib/usePageMeta';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { QUESTIONS, answersFromParams, answersToQuery } from '../lib/quiz';
 import { rememberAnswers } from '../lib/myAnswers';
 
 export default function Quiz() {
+  usePageMeta({ title: 'Dog breed quiz' });
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [answers, setAnswers] = useState(() => answersFromParams(params));

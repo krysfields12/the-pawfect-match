@@ -31,7 +31,7 @@ export default [
     },
   },
   {
-    files: ['server/**/*.js', 'shared/**/*.js'],
+    files: ['server/**/*.js', 'shared/**/*.js', 'scripts/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 ]

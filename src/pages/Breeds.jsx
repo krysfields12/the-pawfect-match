@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { usePageMeta } from '../lib/usePageMeta';
 import { Link, useSearchParams } from 'react-router-dom';
 import { commonOnly, useBreeds } from '../lib/useBreeds';
 import { useMatchScores } from '../lib/useMatchScores';
@@ -15,6 +16,7 @@ const lifeSpanBucket = (lifeSpan) => {
 };
 
 export default function Breeds() {
+  usePageMeta({ title: 'Dog breeds', description: 'Browse dog breeds by size, group and life span, with 1–5 ratings for energy, shedding, barking and more.' });
   const { breeds, loading, error } = useBreeds();
   const { answers, scores } = useMatchScores(breeds);
   const [params, setParams] = useSearchParams();

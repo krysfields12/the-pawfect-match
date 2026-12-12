@@ -81,12 +81,28 @@ npm run seed
 
 This adds the trait columns if they're missing, deletes every row in `dog_breeds`, and reloads all breeds. Breeds API Ninjas doesn't recognize get ratings estimated from their temperament; those profiles show a note.
 
-### 4. Run
+### 4. Breed data file
+
+`npm run seed` also writes `public/data/breeds.json`, the breed list the site loads instantly (and the source for the search-engine pages below). After editing breeds in the database, refresh it with:
+
+```bash
+npm run export-breeds
+```
+
+Commit `public/data/breeds.json` and push.
+
+### 5. Run
 
 ```bash
 npm start      # API on http://localhost:8080
 npm run dev    # app on http://localhost:5173
 ```
+
+## Search engine pages
+
+`npm run build` runs `vite build`, then `scripts/prerender.js`, which writes a real HTML page for every breed (`/breeds/beagle`), every topic list (`/best-dogs/apartments`), the home page, `sitemap.xml` and `robots.txt`. Search engines and link previews read those pages without running JavaScript; the React app takes over when it loads. Topic lists are defined in `shared/collections.js` and ranked by the same matching engine as the quiz.
+
+Set `SITE_URL` in Vercel if you move to a custom domain, so canonical links and the sitemap use it.
 
 ## Deployment
 
