@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { authHeaders } from './authHeaders';
 import React, { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { ToastContainer } from 'react-toastify';
@@ -9,14 +10,14 @@ import DogList from './components/DogList';
 import DogProfile from './components/DogProfile';
 import PersonalityQuiz from './components/PersonalityQuiz';
 import QuizResults from './components/QuizResults';
-import Register from './components/Register';
-import Login from './components/Login';
-import Logout from './components/Logout';
+import Register from './components/future/Register';
+import Login from './components/future/Login';
+import Logout from './components/future/Logout';
 import Navbar from './components/Navbar';
-import Account from './components/Account';
+import Account from './components/future/Account';
 import MyMatches from './components/MyMatches';
-import AdminRoleSetter from './components/AdminRoleSetter';
-import AdminDashboard from './components/AdminDashboard';
+import AdminRoleSetter from './components/future/AdminRoleSetter';
+import AdminDashboard from './components/future/AdminDashboard';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -29,9 +30,7 @@ function App() {
       if (currentUser) {
         try {
           const res = await fetch(`${import.meta.env.VITE_API_BASE}/api/admin-check`, {
-            headers: {
-              'x-user-id': currentUser.uid,
-            },
+            headers: await authHeaders(currentUser),
           });
           setIsAdmin(res.ok);
         } catch (err) {

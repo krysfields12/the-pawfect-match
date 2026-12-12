@@ -3,7 +3,6 @@ import pool from './db/index.js';
 import cors from 'cors';
 import admin from 'firebase-admin';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
 
 const base64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
 
@@ -21,23 +20,38 @@ admin.initializeApp({
 
 const firestore = admin.firestore();
 
-const checkIfAdmin = async (req, res, next) => {
-  const uid = req.header('x-user-id');
-  if (!uid) return res.status(401).json({ isAdmin: false, error: 'No UID provided' });
+// Verifies the Firebase ID token sent as "Authorization: Bearer <token>".
+// The UID comes from the verified token, never from a client-supplied header.
+const requireAuth = async (req, res, next) => {
+  const header = req.header('authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return res.status(401).json({ error: 'Missing auth token' });
 
   try {
-    const roleDoc = await firestore.collection('roles').doc(uid).get();
-    if (roleDoc.exists && roleDoc.data().role === 'admin') {
-      next();
-    } else {
-      res.status(403).json({ isAdmin: false, error: 'Access denied: Admins only' });
-    }
+    const decoded = await getAuth().verifyIdToken(token);
+    req.uid = decoded.uid;
+    next();
+  } catch (err) {
+    console.error('Token verification failed:', err.code || err.message);
+    res.status(401).json({ error: 'Invalid or expired token' });
+  }
+};
+
+const isAdminUid = async (uid) => {
+  const roleDoc = await firestore.collection('roles').doc(uid).get();
+  return roleDoc.exists && roleDoc.data().role === 'admin';
+};
+
+// Use after requireAuth.
+const requireAdmin = async (req, res, next) => {
+  try {
+    if (await isAdminUid(req.uid)) return next();
+    res.status(403).json({ isAdmin: false, error: 'Access denied: Admins only' });
   } catch (err) {
     console.error('Admin check failed:', err);
     res.status(500).json({ isAdmin: false, error: 'Server error' });
   }
 };
-
 
 const app = express();
 app.use(cors());
@@ -61,25 +75,9 @@ console.log('Database:', dbInfo.rows[0].current_database);
 console.log('Host:', dbInfo.rows[0].inet_server_addr);
 console.log('Port:', dbInfo.rows[0].inet_server_port);
 
-//FIXED: Admin check route
-app.get('/api/admin-check', async (req, res) => {
-  const uid = req.header('x-user-id');
-  console.log('Received UID:', uid);
-
-  if (!uid) {
-    return res.status(401).json({ isAdmin: false, error: 'No UID provided' });
-  }
-
+app.get('/api/admin-check', requireAuth, async (req, res) => {
   try {
-    const roleDoc = await firestore.collection('roles').doc(uid).get();
-    if (roleDoc.exists) {
-      const roleData = roleDoc.data();
-      console.log('Role data:', roleData);
-
-      if (roleData.role === 'admin') {
-        return res.status(200).json({ isAdmin: true });
-      }
-    }
+    if (await isAdminUid(req.uid)) return res.status(200).json({ isAdmin: true });
     return res.status(403).json({ isAdmin: false, error: 'Not an admin' });
   } catch (err) {
     console.error('Admin check failed:', err);
@@ -87,55 +85,24 @@ app.get('/api/admin-check', async (req, res) => {
   }
 });
 
-app.get('/api/admin/users', async (req, res) => {
-  const uid = req.headers['x-user-id'];
-  console.log('Incoming UID:', uid);
-
-  const db = getFirestore();
-  const roleDoc = await db.collection('roles').doc(uid).get();
-
-  if (!roleDoc.exists) {
-    console.log('Role doc does not exist for UID:', uid);
-    return res.status(403).json({ message: 'Not authorized' });
-  }
-
-  const role = roleDoc.data().role;
-  console.log('Role found:', role);
-
-  if (role !== 'admin') {
-    return res.status(403).json({ message: 'Not authorized' });
-  }
-
+app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
   try {
-    const users = [];
-    let result = await getAuth().listUsers();
-    users.push(...result.users.map(user => ({
+    const result = await getAuth().listUsers();
+    res.json(result.users.map(user => ({
       id: user.uid,
       email: user.email,
       displayName: user.displayName
     })));
-
-    res.json(users);
   } catch (err) {
     console.error('Failed to get users:', err);
     res.status(500).json({ message: 'Failed to get users' });
   }
 });
 
-app.put('/api/admin/users/:id', async (req, res) => {
-  const uid = req.params.id;
+app.put('/api/admin/users/:id', requireAuth, requireAdmin, async (req, res) => {
   const { displayName } = req.body;
-
-  const authHeaderUid = req.headers['x-user-id'];
-  const db = getFirestore();
-  const roleDoc = await db.collection('roles').doc(authHeaderUid).get();
-
-  if (!roleDoc.exists || roleDoc.data().role !== 'admin') {
-    return res.status(403).json({ message: 'Not authorized' });
-  }
-
   try {
-    await getAuth().updateUser(uid, { displayName });
+    await getAuth().updateUser(req.params.id, { displayName });
     res.json({ message: 'User updated' });
   } catch (err) {
     console.error(err);
@@ -144,10 +111,13 @@ app.put('/api/admin/users/:id', async (req, res) => {
 });
 
 
-app.post('/api/set-role', checkIfAdmin, async (req, res) => {
+app.post('/api/set-role', requireAuth, requireAdmin, async (req, res) => {
   const { targetUid, role } = req.body;
   if (!targetUid || !role) {
     return res.status(400).json({ error: 'Missing targetUid or role' });
+  }
+  if (!['admin', 'user'].includes(role)) {
+    return res.status(400).json({ error: 'Invalid role' });
   }
 
   try {
@@ -159,7 +129,7 @@ app.post('/api/set-role', checkIfAdmin, async (req, res) => {
   }
 });
 
-app.delete('/api/delete-user/:uid', checkIfAdmin, async (req, res) => {
+app.delete('/api/delete-user/:uid', requireAuth, requireAdmin, async (req, res) => {
   const { uid } = req.params;
 
   try {
@@ -196,7 +166,7 @@ app.get('/api/dog-breeds/:id', async (req, res) => {
   }
 });
 
-app.put('/api/dog-breeds/:id', async (req, res) => {
+app.put('/api/dog-breeds/:id', requireAuth, requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { name, temperament, life_span, weight, height } = req.body;
   try {
@@ -214,7 +184,7 @@ app.put('/api/dog-breeds/:id', async (req, res) => {
   }
 });
 
-app.post('/api/dog-breeds', async (req, res) => {
+app.post('/api/dog-breeds', requireAuth, requireAdmin, async (req, res) => {
   const { name, temperament, life_span, weight, height } = req.body;
   try {
     const result = await pool.query(
@@ -228,7 +198,7 @@ app.post('/api/dog-breeds', async (req, res) => {
   }
 });
 
-app.delete('/api/dog-breeds/:id', async (req, res) => {
+app.delete('/api/dog-breeds/:id', requireAuth, requireAdmin, async (req, res) => {
   const { id } = req.params;
   try {
     const result = await pool.query(
@@ -246,8 +216,9 @@ app.delete('/api/dog-breeds/:id', async (req, res) => {
 });
 
 // Matches
-app.post('/api/matches', async (req, res) => {
-  const { userId, breedId } = req.body;
+app.post('/api/matches', requireAuth, async (req, res) => {
+  const userId = req.uid;
+  const { breedId } = req.body;
   try {
     const result = await pool.query(
       'INSERT INTO matches (user_id, breed_id) VALUES ($1, $2) RETURNING *',
@@ -260,8 +231,9 @@ app.post('/api/matches', async (req, res) => {
   }
 });
 
-app.get('/api/matches/:userId', async (req, res) => {
+app.get('/api/matches/:userId', requireAuth, async (req, res) => {
   const { userId } = req.params;
+  if (userId !== req.uid) return res.status(403).json({ error: 'Not your matches' });
   try {
     const result = await pool.query(
       'SELECT * FROM matches WHERE user_id = $1 ORDER BY matched_at DESC',

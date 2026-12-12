@@ -1,5 +1,6 @@
 // src/components/CheckAdminButton.jsx
 import React from 'react';
+import { authHeaders } from '../../authHeaders';
 import { auth } from '../../firebase';
 import { toast } from 'react-toastify';
 
@@ -12,14 +13,9 @@ const CheckAdminButton = () => {
   }
 
   try {
-    const token = await user.getIdToken();
-
-    const response = await fetch('http://localhost:8080/api/admin-check', {
+    const response = await fetch(`${import.meta.env.VITE_API_BASE}/api/admin-check`, {
       method: 'GET',
-      headers: {
-        'x-user-id': user.uid,
-        'Authorization': `Bearer ${token}`
-      }
+      headers: await authHeaders(user),
     });
 
     if (response.ok) {

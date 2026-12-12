@@ -6,14 +6,6 @@ dotenv.config();
 
 const { Pool } = pkg;
 
-// const pool = new Pool({
-// //   user: 'kfields2',
-// //   host: 'localhost',
-// //   database: 'the_pawfect_match',
-// //   password: 'Ballin#####1212',
-// //   port: 5434,
-// // });
-
 const isProduction = process.env.NODE_ENV === 'production';
 
 const pool = new Pool({

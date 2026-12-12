@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { authHeaders } from '../../authHeaders';
 import { auth, storage } from '../../firebase';
 import { toast } from 'react-toastify';
 import { onAuthStateChanged, updateProfile, updateEmail } from 'firebase/auth';
@@ -37,9 +38,7 @@ const Account = () => {
 
       try {
         const res = await fetch(url, {
-          headers: {
-            'x-user-id': uid,
-          },
+          headers: await authHeaders(currentUser),
         });
 
         if (!res.ok) {

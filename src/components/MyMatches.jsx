@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { auth, db } from '../firebase';
 import { collection, getDocs } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
 
 const MyMatches = () => {
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMatches = async () => {
-      const user = auth.currentUser;
-
+    // Wait for Firebase to restore the session (auth.currentUser is null on first load after a refresh)
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         console.warn("No user logged in.");
         setLoading(false);
@@ -23,16 +23,16 @@ const MyMatches = () => {
         const fetchedMatches = snapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
-        }));
+        })).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
         setMatches(fetchedMatches);
       } catch (err) {
         console.error('Error fetching matches from Firestore:', err);
       } finally {
         setLoading(false);
       }
-    };
+    });
 
-    fetchMatches();
+    return () => unsubscribe();
   }, []);
 
   if (loading) {

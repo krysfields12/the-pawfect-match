@@ -2,7 +2,10 @@
 import axios from 'axios';
 import pool from './index.js';
 
-const API_KEY = 'live_CVyUDu3ScKnCBiljmOBnSHUX5Zc4TKep7Aj4EXWm8iX7wlYLNQIA5BoGw5yQu9pF';
+const API_KEY = process.env.DOG_API_KEY;
+if (!API_KEY) {
+  throw new Error('Missing DOG_API_KEY env variable');
+}
 
 const getSizeCategory = (weightMetric) => {
   if (!weightMetric) return null;

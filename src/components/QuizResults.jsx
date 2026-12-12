@@ -80,7 +80,6 @@ const QuizResults = () => {
         const topMatches = scoredMatches
           .filter(b => b.score > 0)
           .sort((a, b) => b.score - a.score)
-          .reverse()
           .slice(0, 3);
 
         setMatches(topMatches);
@@ -104,8 +103,8 @@ const QuizResults = () => {
         );
 
         //Save new matches
-        const cleanedMatches = topMatches.map((match) => {
-          const cleaned = {};
+        const cleanedMatches = topMatches.map((match, index) => {
+          const cleaned = { rank: index + 1 };
           for (const [key, value] of Object.entries(match)) {
             if (value !== undefined) {
               cleaned[key] =

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { authHeaders } from '../../authHeaders';
 import { auth } from '../../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { toast } from 'react-toastify';
@@ -17,7 +18,7 @@ const AdminDashboard = () => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        checkAdmin(currentUser.uid);
+        checkAdmin(currentUser);
       } else {
         toast.error('You must be logged in to access this page.');
         setLoading(false);
@@ -26,17 +27,17 @@ const AdminDashboard = () => {
     return () => unsubscribe();
   }, []);
 
-  const checkAdmin = async (uid) => {
+  const checkAdmin = async (currentUser) => {
     try {
       const res = await fetch(`${import.meta.env.VITE_API_BASE}/api/admin-check`, {
-        headers: { 'x-user-id': uid },
+        headers: await authHeaders(currentUser),
       });
       const data = await res.json();
 
       if (res.ok && data.isAdmin) {
         setIsAdmin(true);
         fetchBreeds();
-        fetchUsers(uid);
+        fetchUsers(currentUser);
       } else {
         toast.error('Access denied. Admins only.');
       }
@@ -65,7 +66,7 @@ const AdminDashboard = () => {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-id': user.uid,
+          ...(await authHeaders(user)),
         },
       });
 
@@ -81,10 +82,10 @@ const AdminDashboard = () => {
     }
   };
 
-  const fetchUsers = async (uid) => {
+  const fetchUsers = async (currentUser) => {
     try {
       const res = await fetch(`${import.meta.env.VITE_API_BASE}/api/admin/users`, {
-        headers: { 'x-user-id': uid },
+        headers: await authHeaders(currentUser),
       });
       const data = await res.json();
       setUsers(data);
@@ -100,14 +101,14 @@ const AdminDashboard = () => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-id': user.uid,
+          ...(await authHeaders(user)),
         },
         body: JSON.stringify({ displayName }),
       });
 
       if (res.ok) {
         toast.success('User updated!');
-        fetchUsers(user.uid);
+        fetchUsers(user);
         setEditingUserId(null);
       } else {
         toast.error('Failed to update user');
@@ -124,14 +125,14 @@ const AdminDashboard = () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-user-id': user.uid,
+        ...(await authHeaders(user)),
       },
       body: JSON.stringify({ targetUid: targetUserId, role: 'admin' }),
     });
 
     if (res.ok) {
       toast.success('Admin role assigned successfully!');
-      fetchUsers(user.uid); // refresh list
+      fetchUsers(user); // refresh list
     } else {
       const errorText = await res.text();
       console.error('Failed response:', errorText);
