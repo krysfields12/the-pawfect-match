@@ -40,6 +40,7 @@ const header = `<header class="site-header"><nav class="nav" aria-label="Main">
 
 const footer = `<footer class="site-footer"><div class="site-footer-inner">
 <p>Breed &amp; Me helps you find a breed that fits your life before you meet your dog. Every dog is an individual, so spend time with one before you bring it home.</p>
+<p class="footer-contact">Questions, ideas or a breed we got wrong? <a href="mailto:hello@breedandme.com">hello@breedandme.com</a></p>
 <nav aria-label="Footer"><a href="/breeds">Breeds</a><a href="/quiz">Quiz</a><a href="/best-dogs">Breed lists</a></nav>
 </div></footer>`;
 

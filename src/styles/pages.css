@@ -192,6 +192,19 @@
   margin: 0;
 }
 
+.site-footer-inner .footer-contact {
+  flex-basis: 100%;
+  order: 3;
+}
+
+.site-footer-inner .footer-contact a {
+  font-weight: 700;
+}
+
+.report-mistake {
+  margin-top: 2rem;
+}
+
 .site-footer nav {
   display: flex;
   flex-wrap: wrap;

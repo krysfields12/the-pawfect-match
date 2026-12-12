@@ -12,6 +12,7 @@ import BreedPhoto from '../components/BreedPhoto';
 import TraitMeter from '../components/TraitMeter';
 import AdoptionFinder from '../components/AdoptionFinder';
 import InsuranceTip from '../components/InsuranceTip';
+import { contactHref } from '../../shared/contact.js';
 
 const Fact = ({ label, value, suffix = '' }) =>
   value ? (
@@ -162,6 +163,11 @@ export default function BreedProfile() {
 
       <AdoptionFinder breedName={breed.name} />
       <InsuranceTip breed={breed} placement="profile" />
+
+      <p className="small muted report-mistake">
+        Spot a mistake about the {breed.name}?{' '}
+        <a href={contactHref(`Correction: ${breed.name}`)}>Let us know</a>
+      </p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { CONTACT_EMAIL, contactHref } from '../../shared/contact.js';
 
 export default function Footer() {
   return (
@@ -7,6 +8,10 @@ export default function Footer() {
         <p>
           Breed &amp; Me helps you find a breed that fits your life before you meet your dog.
           Every dog is an individual, so spend time with one before you bring it home.
+        </p>
+        <p className="footer-contact">
+          Questions, ideas or a breed we got wrong?{' '}
+          <a href={contactHref()}>{CONTACT_EMAIL}</a>
         </p>
         <nav aria-label="Footer">
           <Link to="/breeds">Breeds</Link>
