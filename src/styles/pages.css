@@ -201,6 +201,18 @@
   font-weight: 700;
 }
 
+.info-page section + section {
+  margin-top: 2rem;
+}
+
+.info-page section p {
+  max-width: 68ch;
+}
+
+.info-page .info-cta {
+  margin-top: 2.5rem;
+}
+
 .report-mistake {
   margin-top: 2rem;
 }

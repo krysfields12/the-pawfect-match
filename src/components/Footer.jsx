@@ -17,6 +17,8 @@ export default function Footer() {
           <Link to="/breeds">Breeds</Link>
           <Link to="/quiz">Quiz</Link>
           <Link to="/best-dogs">Breed lists</Link>
+          <Link to="/about">About</Link>
+          <Link to="/privacy">Privacy</Link>
           <a href="https://www.thedogapi.com/" target="_blank" rel="noreferrer">Breed photos: The Dog API</a>
         </nav>
       </div>

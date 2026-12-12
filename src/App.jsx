@@ -17,6 +17,8 @@ const Compare = lazy(() => import('./pages/Compare'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Collection = lazy(() => import('./pages/Collection'));
 const CollectionIndex = lazy(() => import('./pages/CollectionIndex'));
+const InfoPage = lazy(() => import('./pages/InfoPage'));
+import { ABOUT, PRIVACY } from '../shared/infoPages.js';
 import Home from './pages/Home';
 import Breeds from './pages/Breeds';
 import BreedProfile from './pages/BreedProfile';
@@ -24,11 +26,25 @@ import Quiz from './pages/Quiz';
 import Results from './pages/Results';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
     trackPageview(pathname);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    // Links like /about#partners: wait for the (possibly lazy) page, then jump to the section.
+    let tries = 0;
+    const timer = setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el || ++tries > 20) {
+        clearInterval(timer);
+        if (el) el.scrollIntoView();
+        else window.scrollTo(0, 0);
+      }
+    }, 50);
+    return () => clearInterval(timer);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -60,7 +76,7 @@ export default function App() {
               <Route path="/breed/:id" element={<LegacyBreedRedirect />} />
               <Route path="/quiz" element={<Quiz />} />
               <Route path="/results" element={<Results />} />
-            <Route path="/match/:slug" element={<SharedMatchRedirect />} />
+              <Route path="/match/:slug" element={<SharedMatchRedirect />} />
               <Route path="/matches" element={<MyMatches />} />
               <Route path="/login" element={<AuthPage mode="signin" />} />
               <Route path="/register" element={<AuthPage mode="signup" />} />
@@ -69,6 +85,8 @@ export default function App() {
               <Route path="/compare" element={<Compare />} />
               <Route path="/best-dogs" element={<CollectionIndex />} />
               <Route path="/best-dogs/:topic" element={<Collection />} />
+              <Route path="/about" element={<InfoPage page={ABOUT} />} />
+              <Route path="/privacy" element={<InfoPage page={PRIVACY} />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

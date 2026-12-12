@@ -76,6 +76,8 @@ VITE_POSTHOG_HOST=https://us.i.posthog.com
 
 # Optional: pet insurance referral link (the insurance block is hidden unless set)
 VITE_INSURANCE_URL=
+# Optional: the partner's name, e.g. Lemonade (button reads "Get a Lemonade quote")
+VITE_INSURANCE_NAME=
 
 # Optional: your public URL, for canonical links and the sitemap
 SITE_URL=

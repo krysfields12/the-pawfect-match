@@ -8,6 +8,7 @@
 //   dist/breeds/<slug>/index.html    one per breed
 //   dist/best-dogs/index.html        list of topics
 //   dist/best-dogs/<topic>/index.html
+//   dist/about/index.html, dist/privacy/index.html
 //   dist/sitemap.xml, dist/robots.txt
 import { readFile, writeFile, mkdir, copyFile } from 'fs/promises';
 import { dirname, resolve } from 'path';
@@ -16,6 +17,8 @@ import { TRAIT_LABELS, breedDescription, fitNotes } from '../src/lib/matching.js
 import { COLLECTIONS } from '../shared/collections.js';
 import { topicBreeds, topicsByBreed } from '../src/lib/topics.js';
 import { prepareBreeds } from '../shared/prepareBreeds.js';
+import { INFO_PAGES } from '../shared/infoPages.js';
+import { CONTACT_EMAIL } from '../shared/contact.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -41,7 +44,7 @@ const header = `<header class="site-header"><nav class="nav" aria-label="Main">
 const footer = `<footer class="site-footer"><div class="site-footer-inner">
 <p>Breed &amp; Me helps you find a breed that fits your life before you meet your dog. Every dog is an individual, so spend time with one before you bring it home.</p>
 <p class="footer-contact">Questions, ideas or a breed we got wrong? <a href="mailto:hello@breedandme.com">hello@breedandme.com</a></p>
-<nav aria-label="Footer"><a href="/breeds">Breeds</a><a href="/quiz">Quiz</a><a href="/best-dogs">Breed lists</a></nav>
+<nav aria-label="Footer"><a href="/breeds">Breeds</a><a href="/quiz">Quiz</a><a href="/best-dogs">Breed lists</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav>
 </div></footer>`;
 
 const render = (template, { path, title, description, image, body, jsonLd, noindex }) => {
@@ -157,6 +160,25 @@ const main = async () => {
   // Every route without its own page falls back to this empty shell (see vercel.json).
   // Created first so the site works even if the breed data is missing.
   await copyFile(resolve(dist, 'index.html'), resolve(dist, 'app.html'));
+  const template = await readFile(resolve(dist, 'app.html'), 'utf8');
+
+  // About and Privacy pages don't depend on breed data.
+  const mailLink = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+  for (const page of INFO_PAGES) {
+    const sections = page.sections
+      .map((s) => `<section${s.id ? ` id="${s.id}"` : ''}>${s.heading ? `<h2 class="h3">${esc(s.heading)}</h2>` : ''}${s.paras
+        .map((p) => `<p>${esc(p).split(CONTACT_EMAIL).join(mailLink)}</p>`)
+        .join('')}</section>`)
+      .join('\n');
+    await write(`/${page.slug}`, render(template, {
+      path: `/${page.slug}`,
+      title: page.title,
+      description: page.description,
+      body: `<div class="page page-narrow info-page"><header class="page-head"><h1>${esc(page.title)}</h1>${page.updated ? `<p class="small muted">Last updated ${esc(page.updated)}</p>` : ''}</header>
+${sections}
+<p class="info-cta"><a href="/quiz" class="btn btn-primary">Take the quiz</a></p></div>`,
+    }));
+  }
 
   let data;
   try {
@@ -165,8 +187,6 @@ const main = async () => {
     console.warn('prerender: no dist/data/breeds.json (run `npm run export-breeds`). Skipping static pages.');
     return;
   }
-
-  const template = await readFile(resolve(dist, 'app.html'), 'utf8');
 
   const breeds = prepareBreeds(data.breeds);
   const common = breeds.filter((b) => b.common !== false);
@@ -257,7 +277,7 @@ ${groups
 
   // Sitemap and robots
   const today = (data.generatedAt || new Date().toISOString()).slice(0, 10);
-  const paths = ['/', '/quiz', '/breeds', '/best-dogs', ...COLLECTIONS.map((c) => `/best-dogs/${c.slug}`), ...common.map((b) => `/breeds/${b.slug}`)];
+  const paths = ['/', '/quiz', '/breeds', '/best-dogs', ...INFO_PAGES.map((p) => `/${p.slug}`), ...COLLECTIONS.map((c) => `/best-dogs/${c.slug}`), ...common.map((b) => `/breeds/${b.slug}`)];
   await write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((p) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}

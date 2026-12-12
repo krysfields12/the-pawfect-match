@@ -1,7 +1,10 @@
 import { climateTraits } from '../../shared/climate.js';
+import { Link } from 'react-router-dom';
 import { track } from '../lib/analytics';
 
 const LINK = import.meta.env.VITE_INSURANCE_URL;
+// Partner's name, e.g. "Lemonade". Without it the button stays generic.
+const NAME = import.meta.env.VITE_INSURANCE_NAME;
 
 const riskNote = (breed) => {
   if (!breed) return 'Vet bills for an accident or illness can run into the thousands.';
@@ -26,9 +29,11 @@ export default function InsuranceTip({ breed, placement }) {
         className="btn btn-secondary btn-sm"
         onClick={() => track('insurance_clicked', { placement, breed: breed?.name })}
       >
-        Compare pet insurance quotes
+        {NAME ? `Get a ${NAME} quote` : 'Compare pet insurance quotes'}
       </a>
-      <p className="small muted insurance-disclosure">Partner link: we may earn a commission at no cost to you.</p>
+      <p className="small muted insurance-disclosure">
+        Partner link: we may earn a commission at no cost to you. <Link to="/about#partners">How we're paid</Link>
+      </p>
     </aside>
   );
 }
