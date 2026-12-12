@@ -8,6 +8,7 @@ import { useAuth } from '../lib/AuthContext';
 import { rankBreeds, nextSteps } from '../lib/matching';
 import { QUESTIONS, answersFromParams, answersToQuery, isComplete } from '../lib/quiz';
 import { rememberAnswers, useMyAnswers } from '../lib/myAnswers';
+import { topicsForAnswers } from '../lib/topics';
 import BreedPhoto from '../components/BreedPhoto';
 import DogTag from '../components/DogTag';
 import AdoptionFinder from '../components/AdoptionFinder';
@@ -149,6 +150,18 @@ export default function Results() {
           </section>
           <AdoptionFinder breedName={top.name} />
         </div>
+      )}
+
+      {topicsForAnswers(answers).length > 0 && (
+        <section className="related-topics" aria-labelledby="related-title">
+          <h2 id="related-title" className="h3">Keep exploring</h2>
+          <p className="muted">More breeds that suit a home like yours:</p>
+          <ul className="topic-links">
+            {topicsForAnswers(answers).map((c) => (
+              <li key={c.slug}><Link to={`/best-dogs/${c.slug}`}>{c.title}</Link></li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <p className="small muted rare-toggle">

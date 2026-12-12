@@ -135,7 +135,7 @@
   margin: 5px 0;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .nav-toggle {
     display: block;
   }
@@ -1485,5 +1485,35 @@ ul.meters {
 }
 
 .page-head p.small {
+  font-size: var(--t-sm);
+}
+
+/* Links between pages and topic lists */
+.related-topics {
+  margin: 0 0 2.5rem;
+}
+
+.related-topics h2 {
+  margin-bottom: 0.5rem;
+}
+
+.related-topics .topic-links {
+  margin-top: 0.75rem;
+}
+
+.results .related-topics {
+  margin-top: 3rem;
+}
+
+.breeds-topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: -0.75rem 0 1.5rem;
+}
+
+.breeds-topics .topic-links a {
+  padding: 0.3rem 0.85rem;
   font-size: var(--t-sm);
 }

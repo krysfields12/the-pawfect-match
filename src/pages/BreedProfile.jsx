@@ -4,6 +4,8 @@ import { breedPath } from '../../shared/slug.js';
 import { useBreeds } from '../lib/useBreeds';
 import { breedDescription, fitNotes, scoreBreed, TRAIT_LABELS } from '../lib/matching';
 import { useMyAnswers } from '../lib/myAnswers';
+import { topicsByBreed } from '../lib/topics';
+import { useMemo } from 'react';
 import { MAX_COMPARE, toggleCompare, useCompare } from '../lib/compare';
 import DogTag from '../components/DogTag';
 import BreedPhoto from '../components/BreedPhoto';
@@ -28,6 +30,7 @@ export default function BreedProfile() {
   });
   const answers = useMyAnswers();
   const compareIds = useCompare();
+  const topicsMap = useMemo(() => (breeds.length ? topicsByBreed(breeds) : new Map()), [breeds]);
 
   if (loading) return <p className="loading">Loading breed…</p>;
   if (error) return <div className="page"><p className="form-error">Couldn't load this breed. Check that the server is running, then refresh.</p></div>;
@@ -144,6 +147,17 @@ export default function BreedProfile() {
           )}
         </section>
       </div>
+
+      {(topicsMap.get(String(breed.id)) || []).length > 0 && (
+        <section className="related-topics" aria-labelledby="featured-title">
+          <h2 id="featured-title" className="h3">The {breed.name} makes these lists</h2>
+          <ul className="topic-links">
+            {topicsMap.get(String(breed.id)).map((c) => (
+              <li key={c.slug}><Link to={`/best-dogs/${c.slug}`}>{c.title}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <AdoptionFinder breedName={breed.name} />
     </div>

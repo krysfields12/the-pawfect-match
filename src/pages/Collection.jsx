@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { commonOnly, useBreeds } from '../lib/useBreeds';
-import { rankBreeds } from '../lib/matching';
+import { useBreeds } from '../lib/useBreeds';
 import { usePageMeta } from '../lib/usePageMeta';
-import { COLLECTION_SIZE, collectionAnswers, findCollection } from '../../shared/collections.js';
+import { findCollection } from '../../shared/collections.js';
+import { topicBreeds } from '../lib/topics';
 import { breedPath } from '../../shared/slug.js';
 import BreedPhoto from '../components/BreedPhoto';
 import NotFound from './NotFound';
@@ -14,7 +14,7 @@ export default function Collection() {
   const collection = findCollection(topic);
   const { breeds, loading, error } = useBreeds();
   const ranked = useMemo(
-    () => (collection && breeds.length ? rankBreeds(commonOnly(breeds), collectionAnswers(collection), COLLECTION_SIZE) : []),
+    () => (collection && breeds.length ? topicBreeds(collection, breeds) : []),
     [breeds, collection]
   );
   usePageMeta({ title: collection?.title, description: collection?.intro });

@@ -12,8 +12,9 @@
 import { readFile, writeFile, mkdir, copyFile } from 'fs/promises';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { TRAIT_LABELS, breedDescription, fitNotes, rankBreeds } from '../src/lib/matching.js';
-import { COLLECTIONS, COLLECTION_SIZE, collectionAnswers } from '../shared/collections.js';
+import { TRAIT_LABELS, breedDescription, fitNotes } from '../src/lib/matching.js';
+import { COLLECTIONS } from '../shared/collections.js';
+import { topicBreeds, topicsByBreed } from '../src/lib/topics.js';
 import { prepareBreeds } from '../shared/prepareBreeds.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,7 +85,7 @@ const breadcrumbs = (items) => ({
 
 const breedLink = (b) => `<a href="/breeds/${b.slug}">${esc(b.name)}</a>`;
 
-const breedBody = (b, related) => {
+const breedBody = (b, related, topics = []) => {
   const { good, caution } = fitNotes(b);
   const temperament = (b.temperament || '').split(',').map((t) => t.trim()).filter(Boolean);
   const facts = [
@@ -123,6 +124,7 @@ ${good.length ? `<h3 class="h4">A good fit if</h3><ul class="check-list">${good.
 ${caution.length ? `<h3 class="h4 spaced">Think twice if</h3><ul class="caution-list">${caution.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
 </section>
 </div>
+${topics.length ? `<section class="related-topics"><h2 class="h3">The ${esc(b.name)} makes these lists</h2><ul class="topic-links">${topics.map((c) => `<li><a href="/best-dogs/${c.slug}">${esc(c.title)}</a></li>`).join('')}</ul></section>` : ''}
 ${related.length ? `<section><h2 class="h3">Similar breeds</h2><ul class="topic-links">${related.map((r) => `<li>${breedLink(r)}</li>`).join('')}</ul></section>` : ''}
 </div>`;
 };
@@ -169,6 +171,7 @@ const main = async () => {
   const common = breeds.filter((b) => b.common !== false);
 
   // Breed pages
+  const featured = topicsByBreed(breeds);
   for (const b of breeds) {
     const related = common
       .filter((r) => r.id !== b.id && r.breed_group && r.breed_group === b.breed_group && r.size === b.size)
@@ -178,7 +181,7 @@ const main = async () => {
       title: `${b.name}: personality, care and fit`,
       description: breedDescription(b),
       image: b.image_url,
-      body: breedBody(b, related),
+      body: breedBody(b, related, featured.get(String(b.id)) || []),
       jsonLd: breadcrumbs([['Breeds', '/breeds'], [b.name, `/breeds/${b.slug}`]]),
     }));
   }
@@ -202,7 +205,7 @@ ${groups
 
   // Topic pages
   for (const c of COLLECTIONS) {
-    const ranked = rankBreeds(common, collectionAnswers(c), COLLECTION_SIZE);
+    const ranked = topicBreeds(c, breeds);
     await write(`/best-dogs/${c.slug}`, render(template, {
       path: `/best-dogs/${c.slug}`,
       title: c.title,

@@ -39,7 +39,8 @@ export default function Navbar() {
         </button>
 
         <div id="nav-links" className={`nav-links${open ? ' open' : ''}`}>
-          <NavLink to="/breeds">Breeds</NavLink>
+          <NavLink to="/breeds" end>Breeds</NavLink>
+          <NavLink to="/best-dogs">Breed lists</NavLink>
           {user && <NavLink to="/matches">My matches</NavLink>}
           {user && <NavLink to="/account">Account</NavLink>}
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}

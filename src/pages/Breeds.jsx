@@ -4,6 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { commonOnly, useBreeds } from '../lib/useBreeds';
 import { useMatchScores } from '../lib/useMatchScores';
 import BreedCard from '../components/BreedCard';
+import CollectionLinks from '../components/CollectionLinks';
+import { familiarityBonus } from '../../shared/familiar.js';
 
 const PER_PAGE = 12;
 
@@ -55,7 +57,8 @@ export default function Breeds() {
   });
 
   if (sort === 'match') {
-    filtered.sort((a, b) => scores.get(String(b.id)).score - scores.get(String(a.id)).score);
+    const key = (x) => scores.get(String(x.id)).score + familiarityBonus(x.name);
+    filtered.sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name));
   }
 
   const hasFilters = q || size || group || life || lowShed || quiet || kids || rare;
@@ -66,6 +69,11 @@ export default function Breeds() {
         <h1>Dog breeds</h1>
         <p>Search by name or personality, or narrow the list to what matters for your home.</p>
       </header>
+
+      <nav className="breeds-topics" aria-label="Breed lists">
+        <span className="small muted">Popular lists:</span>
+        <CollectionLinks />
+      </nav>
 
       <div className="filters" role="search">
         <div className="field filters-search">
