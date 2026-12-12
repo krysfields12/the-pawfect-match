@@ -54,26 +54,16 @@ const requireAdmin = async (req, res, next) => {
 };
 
 const app = express();
-app.use(cors());
+// Set CORS_ORIGINS to a comma-separated list (e.g. your Vercel URL) to restrict who can call the API.
+const allowedOrigins = process.env.CORS_ORIGINS?.split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors(allowedOrigins?.length ? { origin: allowedOrigins } : undefined));
 app.use(express.json());
 
-// Test DB connection
-const testConnection = async () => {
-  try {
-    const res = await pool.query('SELECT 1+1 AS result');
-    console.log('DB Connected. Result:', res.rows[0].result);
-  } catch (err) {
-    console.error('DB Connection failed:', err);
-  }
-};
-testConnection();
-
-// DB Info
-const dbInfo = await pool.query('SELECT current_database(), inet_server_addr(), inet_server_port();');
-console.log('REALLY connected to:');
-console.log('Database:', dbInfo.rows[0].current_database);
-console.log('Host:', dbInfo.rows[0].inet_server_addr);
-console.log('Port:', dbInfo.rows[0].inet_server_port);
+// Log whether the database is reachable at startup.
+pool
+  .query('SELECT current_database() AS db')
+  .then((r) => console.log(`Connected to database: ${r.rows[0].db}`))
+  .catch((err) => console.error('Database connection failed:', err.message));
 
 app.get('/api/admin-check', requireAuth, async (req, res) => {
   try {
@@ -248,16 +238,13 @@ app.get('/api/matches/:userId', requireAuth, async (req, res) => {
 
 // Root Route
 app.get('/', (req, res) => {
-  res.send('Hello');
+  res.json({ status: 'ok', service: 'The Pawfect Match API' });
 });
 
 // Start Server
 const PORT = process.env.PORT || 8080;
-const startServer = async () => {
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}!~`);
-  });
-};
-startServer();
+app.listen(PORT, () => {
+  console.log(`API listening on port ${PORT}`);
+});
 
 

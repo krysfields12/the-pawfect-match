@@ -1,51 +1,56 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { auth } from '../firebase';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
-import './Navbar.css';
+import { auth } from '../firebase';
+import { useAuth } from '../lib/AuthContext';
 
-const Navbar = ({ user, isAdmin }) => {
+export default function Navbar() {
+  const { user, isAdmin } = useAuth();
+  const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      navigate('/');
-    } catch (error) {
-      console.error("Logout failed", error);
-    }
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    navigate('/');
   };
 
   return (
-    <div className="navbar-wrapper">
-      <nav className="navbar">
-        <Link to="/" className="nav-logo">🐾 The Pawfect Match</Link>
-        <div className="nav-links">
-          {!user ? (
-            <>
-              <Link to="/register">Register</Link>
-              <Link to="/login">Login</Link>
-            </>
+    <header className="site-header">
+      <nav className="nav" aria-label="Main">
+        <Link to="/" className="nav-logo">
+          <span className="nav-logo-tag" aria-hidden="true" />
+          The Pawfect Match
+        </Link>
+
+        <button
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="nav-links"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className="sr-only">Menu</span>
+          <span className="nav-toggle-bar" />
+          <span className="nav-toggle-bar" />
+        </button>
+
+        <div id="nav-links" className={`nav-links${open ? ' open' : ''}`}>
+          <NavLink to="/breeds">Breeds</NavLink>
+          {user && <NavLink to="/matches">My matches</NavLink>}
+          {user && <NavLink to="/account">Account</NavLink>}
+          {isAdmin && <NavLink to="/admin">Admin</NavLink>}
+          {user ? (
+            <button className="btn btn-quiet nav-signout" onClick={handleSignOut}>Sign out</button>
           ) : (
-            <>
-              <Link to="/account">Account</Link>
-              <Link to="/matches">My Matches</Link>
-              {/* {isAdmin && <Link to="/set-role">Admin Tools</Link>} */}
-              {isAdmin && (
-                    <>
-                      <Link to="/admin">Admin Dashboard</Link>
-                      {/* <Link to="/set-role">Admin Tools</Link> */}
-                    </>
-                )}
-              <button onClick={handleLogout} className="logout-button">Logout</button>
-            </>
+            <NavLink to="/login">Sign in</NavLink>
           )}
+          <Link to="/quiz" className="btn btn-primary btn-sm nav-cta">Take the quiz</Link>
         </div>
       </nav>
-    </div>
+    </header>
   );
-};
-
-export default Navbar;
-
-
+}

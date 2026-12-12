@@ -1,38 +1,99 @@
 # The Pawfect Match
 
-The Pawfect Match is a full-stack web application that helps users find the perfect dog breed based on their lifestyle and personality. Users can browse dog breeds, take a quiz to find their ideal match, and view detailed breed profiles—all in one seamless experience.
+The Pawfect Match helps people find a dog breed that fits their life. Visitors answer 10 questions about their home, schedule, family and tolerance for shedding and barking. The app scores every breed against those answers and explains each match: what fits, what to think twice about, and how to find that breed at shelters and rescues nearby.
 
 ## Features
 
-- Firebase authentication (login, signup)
-- Browse real-world dog breeds pulled from the Dog API
-- Personality quiz to generate breed recommendations
-- Breed profile pages with images and details
-- Admin dashboard for managing users and data (role-based access)
-- Match results stored in Firestore for returning users
-- Responsive design for mobile and desktop
+- **Lifestyle quiz** with 10 one-at-a-time questions. Results live in the URL, so they can be shared or bookmarked.
+- **Explainable matching.** Each breed has 1–5 ratings for energy, shedding, grooming, barking, trainability, kids, other dogs, strangers and protectiveness. Every rule in `src/lib/matching.js` adds to a score and produces a plain-language reason or concern.
+- **Breed directory** with search, size, group and life span filters, plus quick filters for low shedding, quiet, and great with kids.
+- **Breed profiles** with trait meters, "A good fit if / Think twice if" lists, and links to shelters and rescues by ZIP code.
+- **Accounts** (Firebase Auth, email or Google) to save matches.
+- **Admin tools** to add, edit and delete breeds, and to manage users and admin roles.
 
-## Tech Stack
+## Tech stack
 
-- **Frontend:** React, React Router, CSS
-- **Backend:** Node.js, Express.js
-- **Database:** PostgreSQL (for dog breed data)
-- **Authentication:** Firebase Auth
-- **Cloud Database:** Firestore
-- **Hosting:** Vercel (frontend) & Render (backend)
-- **Other Tools:** Vite, dotenv, react-toastify
+- **Frontend:** React 19, React Router, Vite, plain CSS (design tokens in `src/styles/global.css`)
+- **Backend:** Node.js, Express 5
+- **Database:** PostgreSQL (breeds), Firestore (saved matches, admin roles)
+- **Auth:** Firebase Auth; the API verifies Firebase ID tokens
+- **Data:** [The Dog API](https://thedogapi.com) for breeds and photos, [API Ninjas](https://api-ninjas.com/api/dogs) for trait ratings
+- **Hosting:** Vercel (frontend), Render (API and database)
 
-## Installation
+## Project structure
 
-### Prerequisites
+```
+server/            Express API
+  index.js         Routes and auth middleware
+  db/index.js      Postgres connection
+  db/seed.js       Loads breeds and trait ratings
+shared/            Code used by both server and client (trait estimates, size buckets)
+src/
+  pages/           One file per route
+  components/      Navbar, BreedCard, DogTag, TraitMeter, AdoptionFinder…
+  lib/             API client, auth context, quiz questions, matching engine
+  styles/          global.css (design system) and pages.css
+```
 
-- Node.js and npm
-- PostgreSQL
-- Firebase project with authentication and Firestore enabled
+## Setup
 
-### Clone the repository
+### 1. Install
 
 ```bash
 git clone https://github.com/krysfields12/the-pawfect-match.git
 cd the-pawfect-match
+npm install
+```
 
+### 2. Environment variables
+
+Create a `.env` file in the project root:
+
+```
+# Postgres
+PGHOST=
+PGPORT=5432
+PGUSER=
+PGPASSWORD=
+PGDATABASE=
+
+# Firebase Admin service account JSON, base64-encoded
+FIREBASE_SERVICE_ACCOUNT_BASE64=
+
+# Breed data (seed script only)
+DOG_API_KEY=
+NINJAS_API_KEY=
+
+# Frontend: where the API runs
+VITE_API_BASE=http://localhost:8080
+
+# Optional: comma-separated list of origins allowed to call the API
+CORS_ORIGINS=
+```
+
+`.env` is in `.gitignore`. Never commit keys.
+
+### 3. Seed the database
+
+```bash
+npm run seed
+```
+
+This adds the trait columns if they're missing, deletes every row in `dog_breeds`, and reloads all breeds. Breeds API Ninjas doesn't recognize get ratings estimated from their temperament; those profiles show a note.
+
+### 4. Run
+
+```bash
+npm start      # API on http://localhost:8080
+npm run dev    # app on http://localhost:5173
+```
+
+## Deployment
+
+- **Render (API):** set the Postgres, Firebase and `CORS_ORIGINS` variables. `CORS_ORIGINS` should be your Vercel URL.
+- **Vercel (frontend):** set `VITE_API_BASE` to your Render URL.
+- **Firestore rules:** users should only read and write `users/{their uid}/matches`. Only the server should write to `roles`.
+
+## Admin access
+
+The first admin has to be set by hand: in the Firestore console, create a document at `roles/{your uid}` with `role: "admin"`. After that, admins can promote other users from the Admin page.
